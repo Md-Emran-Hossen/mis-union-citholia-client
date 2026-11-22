@@ -7,11 +7,12 @@ import { MdDelete } from 'react-icons/md';
 import {toBN} from 'react-en-bn';
 import { useRevalidator } from "react-router";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const AddProjects = () => {
 
    const revalidator = useRevalidator();
    const loadedProjects = useLoaderData();
-//    console.log("Projects Info", loadedProjects);
    const [projects, setProjects] = useState(loadedProjects || []);
 
    const [formData, setFormData] = useState({
@@ -51,7 +52,7 @@ const AddProjects = () => {
         };
 
         // Save Services information to the database
-        const result = await fetch('http://localhost:5000/projects', {
+        const result = await fetch(`${API_URL}/projects`, {
             method: 'POST',
             headers: {
                 'content-type': 'application/json',
@@ -90,7 +91,7 @@ const AddProjects = () => {
 
     try {
       const result = await fetch(
-        `http://localhost:5000/project/${_id}`,
+        `${API_URL}/project/${_id}`,
         {
           method: "DELETE",
         }

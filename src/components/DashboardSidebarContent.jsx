@@ -66,6 +66,18 @@ const DashboardSidebarContent = () => {
                 </NavLink>
 
                
+                <NavLink
+                  to="/dashboard/addFiscalYear"
+                  className={({ isActive }) =>
+                    isActive
+                      ? "text-blue-600"
+                      : "text-gray-600 hover:text-blue-500"
+                  }
+                >
+                  <FaPenAlt className="inline mr-2" />
+                   অর্থবছর যুক্তকরুন
+                </NavLink>
+
                  <NavLink
                   to="/dashboard/addBenefits"
                   className={({ isActive }) =>
@@ -75,7 +87,7 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaPenAlt className="inline mr-2" />
-                  উপকারের ধরন যুক্তকরুন
+                   উপকারের নাম যুক্তকরুন
                 </NavLink>
                
                 <NavLink

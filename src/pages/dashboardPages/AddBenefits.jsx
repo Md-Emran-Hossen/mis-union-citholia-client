@@ -7,11 +7,13 @@ import { MdDelete } from 'react-icons/md';
 import {toBN} from 'react-en-bn';
 import { useRevalidator } from "react-router";
 
+
+const API_URL = import.meta.env.VITE_API_URL;
+
 const AddBenefits = () => {
     const revalidator = useRevalidator();
-    const loadedBenefits = useLoaderData();
+    const loadedBenefits = useLoaderData(); 
     const [benefits, setBenefits] = useState(loadedBenefits || []);
-
     const [formData, setFormData] = useState({
         benefitsName: '',
     });
@@ -48,7 +50,8 @@ const AddBenefits = () => {
         };
 
         // Save Services information to the database
-        const result = await fetch('http://localhost:5000/benefits', {
+        const result = await fetch(`${API_URL}/benefits`, {
+            // 'http://localhost:5000/benefits', {
             method: 'POST',
             headers: {
                 'content-type': 'application/json',
@@ -87,7 +90,7 @@ const AddBenefits = () => {
 
     try {
       const result = await fetch(
-        `http://localhost:5000/benefit/${_id}`,
+        `${API_URL}/benefit/${_id}`,
         {
           method: "DELETE",
         }

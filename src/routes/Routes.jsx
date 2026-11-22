@@ -19,6 +19,10 @@ import AddProjects from "../pages/dashboardPages/AddProjects";
 import LoadBeneficiaries from "../pages/dashboardPages/LoadBeneficiaries";
 import LoadProjects from "../pages/dashboardPages/LoadProjects";
 import LoadBenefits from "../pages/dashboardPages/LoadBenefits";
+import AddFiscalYear from "../pages/AddFiscalYear";
+
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 const router = createBrowserRouter([
   {
@@ -68,19 +72,24 @@ const router = createBrowserRouter([
         element: <AllUsers />,
       },
       {
+        path: "addFiscalYear",
+        element: <AddFiscalYear />,
+        loader: () => fetch(`${API_URL}/fiscalyears`),
+      },
+      {
         path: "addBenefits",
         element: <AddBenefits />,
-        loader: () => fetch("http://localhost:5000/benefits"),
+        loader: () => fetch(`${API_URL}/benefits`),
       },
       {
         path: "addBeneficiaries",
         element: <AddBeneficiaries />,
-        loader: () => fetch("http://localhost:5000/beneficiaries-data"),
+        loader: () => fetch(`${API_URL}/beneficiaries-data`),
       },
       {
         path: "addProjects",
         element: <AddProjects />,
-        loader: () => fetch("http://localhost:5000/projects"),
+        loader: () => fetch(`${API_URL}/projects`),
       },
       {
         path: "loadBenefits",
