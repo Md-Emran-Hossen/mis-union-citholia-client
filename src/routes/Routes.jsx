@@ -15,11 +15,20 @@ import MessageDetails from "../pages/dashboardPages/MessageDetails";
 
 import AddBenefits from "../pages/dashboardPages/AddBenefits";
 import AddBeneficiaries from "../pages/dashboardPages/AddBeneficiaries";
-import AddProjects from "../pages/dashboardPages/AddProjects";
+import AddProjectTypes from "../pages/dashboardPages/AddProjectTypes";
 import LoadBeneficiaries from "../pages/dashboardPages/LoadBeneficiaries";
 import LoadProjects from "../pages/dashboardPages/LoadProjects";
 import LoadBenefits from "../pages/dashboardPages/LoadBenefits";
-import AddFiscalYear from "../pages/AddFiscalYear";
+import AddFiscalYear from "../pages/dashboardPages/AddFiscalYear";
+import AddProjects from "../pages/dashboardPages/AddProjects";
+import Dashboard from "../pages/dashboardPages/Dashboard";
+import UpdateBeneficiaries from "../pages/dashboardPages/UpdateBeneficiaries";
+import LoadBeneficiaryGetByID from "../pages/dashboardPages/LoadBeneficiaryGetByID";
+import UpdateFiscalYear from "../pages/dashboardPages/UpdateFiscalYear";
+import UpdateBenefits from "../pages/dashboardPages/UpdateBenefits";
+import UpdateProjectTypes from "../pages/dashboardPages/UpdateProjectTypes";
+import UpdateProjects from "../pages/dashboardPages/UpdateProjects";
+import LoadProjectGetByID from "../pages/dashboardPages/LoadProjectGetByID";
 
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -61,7 +70,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: "",
-        element: <Profile />,
+        element: <Dashboard />,
       },
       {
         path: "profile",
@@ -77,9 +86,21 @@ const router = createBrowserRouter([
         loader: () => fetch(`${API_URL}/fiscalyears`),
       },
       {
+        //Load Fiscal Year get by id,
+        path: "/dashboard/fiscalyear/:id",
+        element: <UpdateFiscalYear />,
+        loader: ({params}) => fetch(`${API_URL}/fiscalyear/${params.id}`),
+      },
+      {
         path: "addBenefits",
         element: <AddBenefits />,
         loader: () => fetch(`${API_URL}/benefits`),
+      },
+      {
+        //Load Benefit Year get by id,
+        path: "/dashboard/benefit/:id",
+        element: <UpdateBenefits />,
+        loader: ({params}) => fetch(`${API_URL}/benefit/${params.id}`),
       },
       {
         path: "addBeneficiaries",
@@ -87,9 +108,32 @@ const router = createBrowserRouter([
         loader: () => fetch(`${API_URL}/beneficiaries-data`),
       },
       {
+        path: "addProjectTypes",
+        element: <AddProjectTypes />,
+        loader: () => fetch(`${API_URL}/projecttypes`),
+      },
+      {
+        //Load Project Type Get By Id,
+        path: "/dashboard/projecttype/:id",
+        element: <UpdateProjectTypes />,
+        loader: ({params}) => fetch(`${API_URL}/projecttype/${params.id}`),
+      },
+      {
         path: "addProjects",
         element: <AddProjects />,
         loader: () => fetch(`${API_URL}/projects`),
+      },
+      {
+        //Load Project Get By Id,
+        path: "/dashboard/loadProject/:id",
+        element: <LoadProjectGetByID />,
+        loader: ({params}) => fetch(`${API_URL}/project/${params.id}`),
+      },
+      {
+        //Load Project Data Get By Id,
+        path: "/dashboard/project/:id",
+        element: <UpdateProjects />,
+        loader: ({params}) => fetch(`${API_URL}/project/${params.id}`),
       },
       {
         path: "loadBenefits",
@@ -97,13 +141,26 @@ const router = createBrowserRouter([
         // loader: () => fetch("http://localhost:5000/benefits"),
       },
       {
+        //  Update beneficiary,
+        path: "/dashboard/beneficiary/:id",
+        element: <UpdateBeneficiaries />,
+        loader: ({params}) => fetch(`${API_URL}/beneficiary/${params.id}`),
+      },
+      {
+        //Load Beneficiary Get By Id,
+        path: "/dashboard/loadBeneficiary/:id",
+        element: <LoadBeneficiaryGetByID />,
+        loader: ({params}) => fetch(`${API_URL}/beneficiary/${params.id}`),
+      },
+      {
         path: "loadBeneficiaries",
         element: <LoadBeneficiaries />,
+        loader: () => fetch(`${API_URL}/filter-beneficiaries-data`),
       },
       {
         path: "loadProjects",
         element: <LoadProjects />,
-        // loader: () => fetch("http://localhost:5000/projects"),
+         loader: () => fetch(`${API_URL}/filter-projects-data`),
       },
       {
         path: "messages",

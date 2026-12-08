@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import toast from 'react-hot-toast';
 import { Link, useLoaderData } from 'react-router';
 import { MdDelete } from 'react-icons/md';
+import {HiPencilAlt} from 'react-icons/hi';
 import {toBN} from 'react-en-bn';
 import { useRevalidator } from "react-router";
 
@@ -193,6 +194,11 @@ return (
                                         <td>{toBN(index + 1)}</td>       
                                         <td>{benefit.benefitsName}</td>
                                         <td>
+                                            <Link to={`/dashboard/benefit/${benefit._id}`}>
+                                                    <button className="btn btn-outline btn-accent m-1">
+                                                        <HiPencilAlt /> সংশোধন
+                                                    </button>
+                                            </Link>
                                             <button onClick={() => handleDelete(benefit._id)}
                                                 className="btn btn-outline btn-error m-1">
                                                 {/* className="btn btn-outline btn-error m-1" disabled={true}> */}

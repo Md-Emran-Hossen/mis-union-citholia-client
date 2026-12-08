@@ -13,7 +13,7 @@ const DashboardSidebarContent = () => {
   const { user, logOutUser } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  console.log("USER Object data:=", user);
+  // console.log("USER Object data:=", user);
   const handleLogout = () => {
     logOutUser();
     navigate("/login");
@@ -36,6 +36,17 @@ const DashboardSidebarContent = () => {
 
       {/* Sidebar Links */}
       <nav className="flex flex-col gap-4">
+         {/* Profile Link */}
+        <NavLink
+          to="/dashboard"
+          className={({ isActive }) =>
+            isActive ? "text-blue-600" : "text-gray-600 hover:text-blue-500"
+          }
+        >
+          <FaUser className="inline mr-2" />
+          ড্যাশবোর্ড
+        </NavLink>
+
         {/* Profile Link */}
         <NavLink
           to="/dashboard/profile"
@@ -62,7 +73,7 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaUsers className="inline mr-2" />
-                  ব্যবহারকারীগণ
+                  ব্যবহারকারী তালিকা
                 </NavLink>
 
                
@@ -75,7 +86,7 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaPenAlt className="inline mr-2" />
-                   অর্থবছর যুক্তকরুন
+                   অর্থবছর যোগ করুন
                 </NavLink>
 
                  <NavLink
@@ -87,9 +98,21 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaPenAlt className="inline mr-2" />
-                   উপকারের নাম যুক্তকরুন
+                   উপকারের নাম যোগ করুন
                 </NavLink>
                
+                <NavLink
+                  to="/dashboard/addProjectTypes"
+                  className={({ isActive }) =>
+                    isActive
+                      ? "text-blue-600"
+                      : "text-gray-600 hover:text-blue-500"
+                  }
+                >
+                  <FaPenAlt className="inline mr-2" />
+                  প্রকল্পের ধরন যোগ করুন
+                </NavLink>
+
                 <NavLink
                   to="/dashboard/addProjects"
                   className={({ isActive }) =>
@@ -99,7 +122,31 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaPenAlt className="inline mr-2" />
-                  প্রকল্প যুক্তকরুন
+                  একক প্রকল্প যোগ করুন
+                </NavLink>
+
+                <NavLink
+                  to="/dashboard/addProjects"
+                  className={({ isActive }) =>
+                    isActive
+                      ? "text-blue-600"
+                      : "text-gray-600 hover:text-blue-500"
+                  }
+                >
+                  <FaPenAlt className="inline mr-2" />
+                  প্রকল্প যোগ করুন
+                </NavLink>
+
+                <NavLink
+                  to="/dashboard/loadProjects"
+                  className={({ isActive }) =>
+                    isActive
+                      ? "text-blue-600"
+                      : "text-gray-600 hover:text-blue-500"
+                  }
+                >
+                  <FaPenAlt className="inline mr-2" />
+                  প্রকল্প তালিকা
                 </NavLink>
 
                 <NavLink
@@ -111,10 +158,34 @@ const DashboardSidebarContent = () => {
                   }
                 >
                   <FaPenAlt className="inline mr-2" />
-                  উপকারভোগী যুক্তকরুন
+                  একক উপকারভোগী যোগ করুন
                 </NavLink>
-              
+
+
                 <NavLink
+                  to="/dashboard/addBeneficiaries"
+                  className={({ isActive }) =>
+                    isActive
+                      ? "text-blue-600"
+                      : "text-gray-600 hover:text-blue-500"
+                  }
+                >
+                  <FaPenAlt className="inline mr-2" />
+                  উপকারভোগী যোগ করুন
+                </NavLink>
+
+                 
+                 {/* <NavLink  -- উপকারভোগী তথ্য সংশোধন
+                  to="/dashboard/updateBeneficiaries"
+                  className={({ isActive }) =>
+                    isActive
+                      ? "text-blue-600"
+                      : "text-gray-600 hover:text-blue-500"
+                  }
+                >
+                </NavLink> */}
+              
+                {/* <NavLink
                   to="/dashboard/loadBenefits"
                   className={({ isActive }) =>
                     isActive
@@ -124,7 +195,7 @@ const DashboardSidebarContent = () => {
                 >
                   <FaPenAlt className="inline mr-2" />
                   উপকারের ধরন তালিকা
-                </NavLink>
+                </NavLink> */}
 
                 <NavLink
                   to="/dashboard/loadBeneficiaries"
@@ -136,17 +207,6 @@ const DashboardSidebarContent = () => {
                 >
                   <FaPenAlt className="inline mr-2" />
                   উপকারভোগী তালিকা
-                </NavLink>
-                <NavLink
-                  to="/dashboard/loadProjects"
-                  className={({ isActive }) =>
-                    isActive
-                      ? "text-blue-600"
-                      : "text-gray-600 hover:text-blue-500"
-                  }
-                >
-                  <FaPenAlt className="inline mr-2" />
-                  প্রকল্প তালিকা
                 </NavLink>
 
                 <NavLink

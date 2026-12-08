@@ -5,17 +5,32 @@ import {
   onAuthStateChanged,
   signOut,
   signInWithEmailAndPassword,
+  setPersistence,
+  browserSessionPersistence,
 } from "firebase/auth";
 import app from "../../public/firebase/firebase.config.js";
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 export const AuthContext = createContext(null);
 
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
   const auth = getAuth(app);
 
+  // Set browser session persistence
+  useEffect(() => {
+    setPersistence(auth, browserSessionPersistence)
+      .catch((error) => {
+        console.error(error);
+      });
+  }, []);
+
   // Login with email
-  const loginWithEmail = (email, password) => {
+  const loginWithEmail = async (email, password) => {
+    
+    await setPersistence(auth, browserSessionPersistence);
     return signInWithEmailAndPassword(auth, email, password);
   };
 
@@ -40,7 +55,8 @@ const AuthProvider = ({ children }) => {
       const response = await fetch(
 
         //"https://the-master-full-stack-project-server.vercel.app/users",
-        "http://localhost:5000/users",
+        // "http://localhost:5000/users",
+        `${API_URL}/users`,
         {
           method: "POST",
           headers: {
@@ -111,7 +127,7 @@ const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ registerWithEmail, user, loginWithEmail, logOutUser }}
+      value={{ registerWithEmail, user, loginWithEmail, logOutUser, loading }}
     >
       {children}
     </AuthContext.Provider>

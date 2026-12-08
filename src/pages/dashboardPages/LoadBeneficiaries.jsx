@@ -1,11 +1,492 @@
-import React from 'react';
+import React, { useState, useEffect } from "react";
+import {
+  useNavigate,
+  Link,
+  useLoaderData,
+  useRevalidator,
+} from "react-router";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { toBN } from "react-en-bn";
+import { MdDelete } from "react-icons/md";
+import { HiPencilAlt } from 'react-icons/hi';
+import { FaEye } from 'react-icons/fa6';
+
+// const API_URL = "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL;
 
 const LoadBeneficiaries = () => {
-    return (
-        <div>
-            
-        </div>
+  const revalidator = useRevalidator();
+  const loaderData = useLoaderData();
+  const loadedBeneficiaries = loaderData.beneficiaries;
+  const loadedFiscalYears = loaderData.fiscalyears;
+
+  const [beneficiaries, setBeneficiaries] = useState([]);
+  const [benefits, setBenefits] = useState([]);
+  const [fiscalyears, setFiscalYears] = useState([]);
+
+  //   const [fiscalYearId, setFiscalYearId] = useState("");
+  //   const [benefitsId, setBenefitsId] = useState("");
+
+  const [filters, setFilters] = useState({
+    fiscalYearId: "",
+    benefitsId: "",
+    identificationNumber: "",
+    mobileNo: "",
+  });
+
+
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [dataLoading, setDataLoading] = useState(false);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalBeneficiaries, setTotalBeneficiaries] = useState(0);
+  const [formData, setFormData] = useState({
+    fiscalYear: '',
+    benefitsName: '',
+    identificationNumber: '',
+  });
+
+  const limit = 10;
+
+  useEffect(() => {
+    const fetchBeneficiaries = async () => {
+      try {
+        setDataLoading(true);
+
+        const response = await axios.get(
+          `${API_URL}/filter-beneficiaries-data`,
+          {
+            params: {
+              page: currentPage,
+              limit,
+              fiscalYearId: filters.fiscalYearId,
+              benefitsId: filters.benefitsId,
+              identificationNumber:
+                filters.identificationNumber,
+              mobileNo: filters.mobileNo,
+            },
+          }
+        );
+
+        const data = response.data;
+
+        setBeneficiaries(data.beneficiaries || []);
+        setTotalPages(data.totalPages || 0);
+        setTotalBeneficiaries(
+          data.totalBeneficiaries || 0
+        );
+      } catch (error) {
+        console.error(
+          "Beneficiary Loading Error:",
+          error
+        );
+
+        toast.error("Failed to load beneficiaries");
+      } finally {
+        setDataLoading(false);
+      }
+    };
+
+    fetchBeneficiaries();
+  }, [currentPage, filters]);
+
+
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+
+    setFilters((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    // Reset pagination when filter changes
+    setCurrentPage(1);
+  };
+
+
+  // Load fiscal year dropdown data
+  useEffect(() => {
+    const fetchFiscalYears = async () => {
+      try {
+        const response = await axios.get(
+          `${API_URL}/fiscalyears`
+        );
+        setFiscalYears(response.data || []);
+      } catch (error) {
+        console.error("Fiscal Year Loading Error:", error);
+        toast.error("Failed to load fiscal years");
+      }
+    };
+    fetchFiscalYears();
+  }, []);
+
+
+  // Load benefit dropdown data
+  useEffect(() => {
+    const fetchBenefits = async () => {
+      try {
+        const response = await axios.get(
+          `${API_URL}/benefits`
+        );
+
+        setBenefits(response.data || []);
+      } catch (error) {
+        console.error("Benefit Loading Error:", error);
+        toast.error("Failed to load benefits");
+      }
+    };
+    fetchBenefits();
+  }, []);
+
+  // Delete Beneficiary
+  const handleDelete = async (_id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this beneficiary?"
     );
+
+    if (!confirmDelete) return;
+
+    try {
+      await axios.delete(
+        `${API_URL}/beneficiary/${_id}`
+      );
+
+      toast.success("Beneficiary deleted successfully");
+
+      // Refresh current page
+      revalidator.revalidate();
+
+      // If the last record on the page was deleted,
+      // move to the previous page
+      if (
+        beneficiaries.length === 1 &&
+        currentPage > 1
+      ) {
+        setCurrentPage((prev) => prev - 1);
+      } else {
+        // Trigger data reload
+        setCurrentPage((prev) => prev);
+      }
+    } catch (error) {
+      console.error("Delete Error:", error);
+
+      toast.error(
+        error.response?.data?.message ||
+        "Failed to delete beneficiary"
+      );
+    }
+  };
+
+  return (
+    <>
+      <div className="max-w-xl mx-auto p-6">
+        <h1 className="text-2xl font-bold mb-5">
+          উপকারভোগীর তালিকা
+        </h1>
+
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          className="space-y-4"
+        >
+          {/* Fiscal Year Filter */}
+          <div>
+            <label className="block mb-2 font-semibold">
+              অর্থবছর বাছাই করুন
+            </label>
+
+            <select
+              name="fiscalYearId"
+              className="select select-bordered w-full"
+              value={filters.fiscalYearId}
+              onChange={handleFilterChange}
+            >
+              <option value="">সকল অর্থবছর</option>
+
+              {fiscalyears.map((fiscalyear) => (
+                <option
+                  key={fiscalyear._id}
+                  value={fiscalyear._id}
+                >
+                  {fiscalyear.fiscalYear}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Benefits Filter */}
+          <div>
+            <label className="block mb-2 font-semibold">
+              উপকারের নাম বাছাই করুন
+            </label>
+
+            <select
+              name="benefitsId"
+              className="select select-bordered w-full"
+              value={filters.benefitsId}
+              onChange={handleFilterChange}
+            >
+              <option value="">সকল ভাতার নাম</option>
+
+              {benefits.map((benefit) => (
+                <option
+                  key={benefit._id}
+                  value={benefit._id}
+                >
+                  {benefit.benefitsName}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Identification Number */}
+          <div>
+            <label className="block mb-2 font-semibold">
+              পরিচিতি নম্বর
+            </label>
+
+            <input
+              type="text"
+              name="identificationNumber"
+              value={filters.identificationNumber}
+              onChange={handleFilterChange}
+              placeholder="পরিচিতি নম্বর লিখুন"
+              className="input input-bordered w-full"
+            />
+          </div>
+
+          {/* Mobile Number */}
+          <div>
+            <label className="block mb-2 font-semibold">
+              মোবাইল নম্বর
+            </label>
+
+            <input
+              type="text"
+              name="mobileNo"
+              value={filters.mobileNo}
+              onChange={handleFilterChange}
+              placeholder="মোবাইল নম্বর লিখুন"
+              className="input input-bordered w-full"
+            />
+          </div>
+
+          {/* Reset Filters */}
+          <button
+            type="button"
+            className="btn btn-outline w-full"
+            onClick={() => {
+              setFilters({
+                fiscalYearId: "",
+                benefitsId: "",
+                identificationNumber: "",
+                mobileNo: "",
+              });
+
+              setCurrentPage(1);
+            }}
+          >
+            সকল তথ্য দেখুন
+          </button>
+        </form>
+      </div>
+
+      {/* Beneficiary Table */}
+      <div className="mt-14 mx-2 my-5">
+        <div className="flex flex-wrap justify-center items-center gap-4 mb-10">
+          <h1 className="text-3xl font-bold text-center">
+            মোট উপকারভোগী:{" "}
+            {toBN(totalBeneficiaries)}
+          </h1>
+
+          <Link
+            to="/dashboard"
+            className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-2 px-4 border border-blue-500 hover:border-transparent rounded-tl-md rounded-br-md"
+          >
+            ড্যাশবোর্ড
+          </Link>
+        </div>
+
+
+        {/* ---------- table section start------------- */}
+
+        <div className="w-full max-w-full">
+          {/* Responsive Table Wrapper */}
+          <div className="w-full overflow-x-auto rounded-lg border border-gray-300 shadow-sm">
+            <table className="table w-full min-w-300 border-collapse">
+              {/* Table Header */}
+              <thead className="bg-green-50">
+                <tr className="text-base lg:text-lg font-bold">
+                  {[
+                    "ক্রম",
+                    "উপকারভোগীর নাম",
+                    "পিতা",
+                    "মাতা",
+                    "লিঙ্গ",
+                    "স্বামী/স্ত্রী",
+                    "পরিচিতি নম্বর",
+                    "জন্মতারিখ",
+                    "মোবাইল নাম্বার",
+                    "ভাতার নাম",
+                    "অর্থবছর",
+                    "কার্যক্রম"
+                  ].map((heading, index) => (
+                    <th
+                      key={index}
+                      className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap"
+                    >
+                      {heading}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+
+              {/* Table Body */}
+              <tbody>
+                {dataLoading ? (
+                  <tr>
+                    <td colSpan={11} className="text-center py-5">
+                      Loading...
+                    </td>
+                  </tr>
+
+                ) : beneficiaries.length === 0 ? (
+                  <tr>
+                    <td colSpan={11} className="text-center py-5">
+                      কোনো উপকারভোগীর ডেটা পাওয়া যায়নি
+                    </td>
+                  </tr>
+
+                ) : (
+
+                  beneficiaries.map((beneficiary, index) => (
+                    <tr
+                      key={beneficiary._id}
+                      className="hover:bg-gray-100 text-sm lg:text-base"
+                    >
+
+                      <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
+                        {toBN((currentPage - 1) * limit + index + 1)}
+                      </td>
+                      <td className="border border-gray-300 px-3 py-3 min-w-37.5 whitespace-normal wrap-break-word">
+                        {beneficiary.beneficiaryName}
+                      </td>
+                      <td className="border border-gray-300 px-3 py-3 min-w-50 whitespace-normal wrap-break-word">
+                        {beneficiary.fatherName}
+                      </td>
+                      <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
+                        {beneficiary.motherName}
+                      </td>
+
+                      <td className="border border-gray-300 px-3 py-3 min-w-45 whitespace-normal wrap-break-word">
+                        {beneficiary.gender}
+                      </td>
+
+                      <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
+                        {beneficiary.spouse}
+                      </td>
+
+                      <td className="border border-gray-300 px-3 py-3 min-w-30 whitespace-normal wrap-break-word">
+                        {beneficiary.identificationNumber}
+                      </td>
+
+
+
+                      <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
+                        {beneficiary.dob}
+                      </td>
+
+                      <td className="border border-gray-300 px-3 py-3 text-center min-w-30 whitespace-normal">
+                        {beneficiary.mobileNo}
+                      </td>
+
+                      <td className="border border-gray-300 px-3 py-3 text-center min-w-30 whitespace-normal">
+                        {beneficiary.benefitsName}
+                      </td>
+
+                      <td className="border border-gray-300 px-3 py-3 text-center min-w-30 whitespace-normal">
+                        {beneficiary.fiscalYear}
+                      </td>
+
+                      <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
+
+                        <Link
+                          to={`/dashboard/loadBeneficiary/${beneficiary._id}`}
+                          className="inline-flex items-center justify-center gap-2 btn btn-outline btn-accent btn-sm"
+                        >
+                          <FaEye />
+                          বিস্তারিত
+                        </Link>
+                        <Link to={`/dashboard/beneficiary/${beneficiary._id}`}>
+                          <button className="btn btn-outline btn-accent m-1">
+                            <HiPencilAlt /> সংশোধন
+                          </button>
+                        </Link>
+
+                        <button
+                          onClick={() =>
+                            handleDelete(
+                              beneficiary._id
+                            )
+                          }
+                          className="btn btn-outline btn-error m-1"
+                        >
+                          <MdDelete />
+                          বাতিল
+                        </button>
+
+                      </td>
+
+                    </tr>
+
+                  ))
+
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* ---------- table section end------------- */}
+
+        {/* Pagination */}
+        <div className="flex flex-wrap justify-center items-center gap-3 mt-5">
+          <button
+            onClick={() =>
+              setCurrentPage((prev) => prev - 1)
+            }
+            disabled={
+              currentPage === 1 || dataLoading
+            }
+            className="btn"
+          >
+            Previous
+          </button>
+
+          <span className="font-semibold">
+            Page {toBN(currentPage)} of{" "}
+            {toBN(totalPages)}
+          </span>
+
+          <button
+            onClick={() =>
+              setCurrentPage((prev) => prev + 1)
+            }
+            disabled={
+              currentPage >= totalPages ||
+              totalPages === 0 ||
+              dataLoading
+            }
+            className="btn"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </>
+  );
 };
 
 export default LoadBeneficiaries;

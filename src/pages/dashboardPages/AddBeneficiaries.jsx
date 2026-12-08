@@ -10,11 +10,11 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { toBN } from "react-en-bn";
 import { MdDelete } from "react-icons/md";
+import { HiPencilAlt } from 'react-icons/hi';
+import { FaEye } from 'react-icons/fa6'
 
 // const API_URL = "http://localhost:5000";
 const API_URL = import.meta.env.VITE_API_URL;
-
-console.log("API URL:= ",API_URL);
 
 const AddBeneficiaries = () => {
   const revalidator = useRevalidator();
@@ -76,7 +76,7 @@ const AddBeneficiaries = () => {
   }, [currentPage, loadedBeneficiaries, loadedFiscalYears]);
 
 
-   // Load fiscal year dropdown data
+  // Load fiscal year dropdown data
   useEffect(() => {
     const fetchFiscalYears = async () => {
       try {
@@ -116,7 +116,7 @@ const AddBeneficiaries = () => {
   const handleUpload = async (e) => {
     e.preventDefault();
 
-     if (!fiscalYearId) {
+    if (!fiscalYearId) {
       setMessage("Please select a Fiscal Year");
       return;
     }
@@ -147,8 +147,7 @@ const AddBeneficiaries = () => {
       );
 
       setMessage(
-        `${response.data.message}. Total Rows: ${
-          response.data.insertedCount
+        `${response.data.message}. Total Rows: ${response.data.insertedCount
         }`
       );
 
@@ -180,7 +179,7 @@ const AddBeneficiaries = () => {
   };
 
   // Delete Beneficiary
-  const handleDelete = async (id) => {
+  const handleDelete = async (_id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this beneficiary?"
     );
@@ -189,7 +188,7 @@ const AddBeneficiaries = () => {
 
     try {
       await axios.delete(
-        `${API_URL}/beneficiaries/${_id}`
+        `${API_URL}/beneficiary/${_id}`
       );
 
       toast.success("Beneficiary deleted successfully");
@@ -213,7 +212,7 @@ const AddBeneficiaries = () => {
 
       toast.error(
         error.response?.data?.message ||
-          "Failed to delete beneficiary"
+        "Failed to delete beneficiary"
       );
     }
   };
@@ -223,12 +222,12 @@ const AddBeneficiaries = () => {
       {/* Excel Upload Section */}
       <div className="max-w-xl mx-auto p-6">
         <h1 className="text-2xl font-bold mb-5">
-          Excel Upload System
+          এক্সেল ফাইল আপলোড সিস্টেম
         </h1>
 
         <form onSubmit={handleUpload}>
 
-           <label className="block mb-2 font-semibold">
+          <label className="block mb-2 font-semibold">
             অর্থবছর বাছাই করুন
           </label>
 
@@ -326,99 +325,127 @@ const AddBeneficiaries = () => {
           </Link>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="table table-xs">
-            <thead>
-              <tr className="bg-green-50 font-bold text-xl">
-                <th>ক্রম</th>
-                <th>উপকারভোগীর নাম</th>
-                <th>পিতা</th>
-                <th>মাতা</th>
-                <th>হোল্ডিং নং</th>
-                <th>গ্রাম</th>
-                <th>পরিচিতি নম্বর</th>
-                <th>মোবাইল</th>
-                <th>ভাতার নাম</th>
-                <th>অর্থবছর</th>
-                <th>কার্যক্রম</th>
-              </tr>
-            </thead>
+        {/* ---------- table section start------------- */}
 
-            <tbody>
-              {dataLoading ? (
-                <tr>
-                  <td colSpan="10" className="text-center">
-                    Loading...
-                  </td>
+        <div className="w-full max-w-full">
+          {/* Responsive Table Wrapper */}
+          <div className="w-full overflow-x-auto rounded-lg border border-gray-300 shadow-sm">
+            <table className="table w-full min-w-300 border-collapse">
+              {/* Table Header */}
+              <thead className="bg-green-50">
+                <tr className="text-base lg:text-lg font-bold">
+                  {[
+                    "ক্রম",
+                    "উপকারভোগীর নাম",
+                    "পিতা",
+                    "মাতা",
+                    "লিঙ্গ",
+                    "স্বামী/স্ত্রী",
+                    "পরিচিতি নম্বর",
+                    "জন্মতারিখ",
+                    "মোবাইল নাম্বার",
+                    "ভাতার নাম",
+                    "অর্থবছর",
+                    "কার্যক্রম"
+                  ].map((heading, index) => (
+                    <th
+                      key={index}
+                      className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap"
+                    >
+                      {heading}
+                    </th>
+                  ))}
                 </tr>
-              ) : beneficiaries.length === 0 ? (
-                <tr>
-                  <td colSpan="10" className="text-center">
-                    No beneficiaries found
-                  </td>
-                </tr>
-              ) : (
-                beneficiaries.map(
-                  (beneficiary, index) => (
+              </thead>
+
+              {/* Table Body */}
+              <tbody>
+                {dataLoading ? (
+                  <tr>
+                    <td colSpan={11} className="text-center py-5">
+                      Loading...
+                    </td>
+                  </tr>
+
+                ) : beneficiaries.length === 0 ? (
+                  <tr>
+                    <td colSpan={11} className="text-center py-5">
+                      কোনো উপকারভোগীর ডেটা পাওয়া যায়নি
+                    </td>
+                  </tr>
+
+                ) : (
+
+                  beneficiaries.map((beneficiary, index) => (
                     <tr
                       key={beneficiary._id}
-                      className="hover:bg-gray-100 text-xl"
+                      className="hover:bg-gray-100 text-sm lg:text-base"
                     >
-                      <td>
-                        {toBN(
-                          (currentPage - 1) * limit +
-                            index +
-                            1
-                        )}
-                      </td>
 
-                      <td>
+                      <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
+                        {toBN((currentPage - 1) * limit + index + 1)}
+                      </td>
+                      <td className="border border-gray-300 px-3 py-3 min-w-37.5 whitespace-normal wrap-break-word">
                         {beneficiary.beneficiaryName}
                       </td>
-
-                      <td>{beneficiary.fatherName}</td>
-
-                      <td>{beneficiary.motherName}</td>
-
-                      <td>{beneficiary.holdingNo}</td>
-
-                      <td>{beneficiary.Village}</td>
-
-                      <td>
-                        {
-                          beneficiary.identificationNumber
-                        }
+                      <td className="border border-gray-300 px-3 py-3 min-w-50 whitespace-normal wrap-break-word">
+                        {beneficiary.fatherName}
+                      </td>
+                      <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
+                        {beneficiary.motherName}
                       </td>
 
-                      <td>{beneficiary.MobileNo}</td>
+                      <td className="border border-gray-300 px-3 py-3 min-w-45 whitespace-normal wrap-break-word">
+                        {beneficiary.gender}
+                      </td>
 
-                      <td>
+                      <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
+                        {beneficiary.spouse}
+                      </td>
+
+                      <td className="border border-gray-300 px-3 py-3 min-w-30 whitespace-normal wrap-break-word">
+                        {beneficiary.identificationNumber}
+                      </td>
+
+
+
+                      <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
+                        {beneficiary.dob}
+                      </td>
+
+                      <td className="border border-gray-300 px-3 py-3 text-center min-w-30 whitespace-normal">
+                        {beneficiary.mobileNo}
+                      </td>
+
+                      <td className="border border-gray-300 px-3 py-3 text-center min-w-30 whitespace-normal">
                         {beneficiary.benefitsName}
                       </td>
-                      <td>
+
+                      <td className="border border-gray-300 px-3 py-3 text-center min-w-30 whitespace-normal">
                         {beneficiary.fiscalYear}
                       </td>
 
-                      <td>
-                        <button
-                          onClick={() =>
-                            handleDelete(
-                              beneficiary._id
-                            )
-                          }
-                          className="btn btn-outline btn-error m-1"
+                      <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
+
+                        <Link
+                          to={`/dashboard/loadBeneficiary/${beneficiary._id}`}
+                          className="inline-flex items-center justify-center gap-2 btn btn-outline btn-accent btn-sm"
                         >
-                          <MdDelete />
-                          Delete
-                        </button>
+                          <FaEye />
+                          বিস্তারিত
+                        </Link>
                       </td>
                     </tr>
-                  )
-                )
-              )}
-            </tbody>
-          </table>
+
+                  ))
+
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
+
+        {/* ---------- table section end------------- */}
 
         {/* Pagination */}
         <div className="flex flex-wrap justify-center items-center gap-3 mt-5">
@@ -431,7 +458,7 @@ const AddBeneficiaries = () => {
             }
             className="btn"
           >
-            Previous
+            পূর্ববর্তী
           </button>
 
           <span className="font-semibold">
@@ -450,7 +477,7 @@ const AddBeneficiaries = () => {
             }
             className="btn"
           >
-            Next
+            পরবর্তী
           </button>
         </div>
       </div>
