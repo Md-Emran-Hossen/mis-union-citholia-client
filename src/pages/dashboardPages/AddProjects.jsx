@@ -8,8 +8,8 @@ import {
 import axios from "axios";
 import toast from "react-hot-toast";
 import { toBN } from "react-en-bn";
-import { MdDelete } from "react-icons/md";
-import { HiPencilAlt } from 'react-icons/hi';
+// import { MdDelete } from "react-icons/md";
+// import { HiPencilAlt } from 'react-icons/hi';
 import { FaEye } from 'react-icons/fa6';
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -21,8 +21,8 @@ const AddProjects = () => {
   const loadedFiscalYears = useLoaderData();
 
   const [projects, setProjects] = useState([]);
-  const [projecttypes, setProjecttypes] = useState([]);
-  const [fiscalyears, setFiscalYears] = useState([]);
+  const [projectTypes, setProjectTypes] = useState([]);
+  const [fiscalYears, setFiscalYears] = useState([]);
 
   const [fiscalYearId, setFiscalYearId] = useState("");
   const [projectsTypeId, setProjectsTypeId] = useState("");
@@ -79,12 +79,12 @@ const AddProjects = () => {
     const fetchFiscalYears = async () => {
       try {
         const response = await axios.get(
-          `${API_URL}/fiscalyears`
+          `${API_URL}/fiscalYears`
         );
         setFiscalYears(response.data || []);
       } catch (error) {
         console.error("Fiscal Year Loading Error:", error);
-        toast.error("Failed to load fiscal years");
+        toast.error("অর্থবছর লোড করতে ব্যর্থ হয়েছে");
       }
     };
     fetchFiscalYears();
@@ -95,10 +95,10 @@ const AddProjects = () => {
     const fetchProjectTypes = async () => {
       try {
         const response = await axios.get(
-          `${API_URL}/projecttypes`
+          `${API_URL}/projectTypes`
         );
 
-        setProjecttypes(response.data || []);
+        setProjectTypes(response.data || []);
       } catch (error) {
         console.error("প্রজেক্টের ধরন লোডিং ত্রুটি:", error);
         toast.error("প্রকল্প তালিকা লোড করতে ব্যর্থ হয়েছে");
@@ -235,12 +235,12 @@ const AddProjects = () => {
           >
             <option value="">অর্থবছর</option>
 
-            {fiscalyears.map((fiscalyear) => (
+            {fiscalYears.map((fiscalYear) => (
               <option
-                key={fiscalyear._id}
-                value={fiscalyear._id}
+                key={fiscalYear._id}
+                value={fiscalYear._id}
               >
-                {fiscalyear.fiscalYear}
+                {fiscalYear.fiscalYear}
               </option>
             ))}
           </select>
@@ -258,12 +258,12 @@ const AddProjects = () => {
           >
             <option value="">প্রকল্পের ধরন</option>
 
-            {projecttypes.map((projecttype) => (
+            {projectTypes.map((projectType) => (
               <option
-                key={projecttype._id}
-                value={projecttype._id}
+                key={projectType._id}
+                value={projectType._id}
               >
-                {projecttype.projectTypes}
+                {projectType.projectTypes}
               </option>
             ))}
           </select>
@@ -287,7 +287,7 @@ const AddProjects = () => {
             type="submit"
             disabled={
               loading ||
-              projecttypes.length === 0
+              projectTypes.length === 0
             }
             className="btn btn-primary w-full"
           >
@@ -442,25 +442,16 @@ const AddProjects = () => {
                           <FaEye />
                           বিস্তারিত
                         </Link>
-
                       </td>
-
                     </tr>
-
                   ))
-
                 )}
-
               </tbody>
-
             </table>
-
           </div>
-
         </div>
 
         {/* ---------- table section end------------- */}
-
 
         {/* Pagination */}
         <div className="flex flex-wrap justify-center items-center gap-3 mt-5">

@@ -194,7 +194,7 @@ const UpdateProjects = () => {
                                 id="projectLocation"
                                 type="text"
                                 name="projectLocation"
-                                rows={4}
+                                rows={2}
                                 defaultValue={loadedData.projectLocation}
                             />
                         </div>

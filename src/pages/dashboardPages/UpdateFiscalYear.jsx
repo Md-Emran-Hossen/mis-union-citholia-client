@@ -16,7 +16,7 @@ const UpdateFiscalYear = () => {
                                 fiscalYear
                             };
 
-        fetch(`${API_URL}/fiscalyear/${loadedData._id}`, {
+        fetch(`${API_URL}/fiscalYear/${loadedData._id}`, {
             method: "PUT",
             headers: {
                 "content-type": "application/json",

@@ -13,7 +13,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 const AddProjectTypes = () => {
    const revalidator = useRevalidator();
    const loadedProjectTypes = useLoaderData();
-   const [projecttypes, setProjecttypes] = useState(loadedProjectTypes || []);
+   const [projectTypes, setProjectTypes] = useState(loadedProjectTypes || []);
 
    const [formData, setFormData] = useState({
         projectTypes: '',
@@ -23,14 +23,13 @@ const AddProjectTypes = () => {
 
      // IMPORTANT: Update local state whenever loader data changes
     useEffect(() => {
-        setProjecttypes(loadedProjectTypes || []);
+        setProjectTypes(loadedProjectTypes || []);
     }, [loadedProjectTypes]);
-
 
     const validateForm = () => {
         const newErrors = {};
         if (!formData.projectTypes) {
-            newErrors.projectTypes = "Project Type is Required";
+            newErrors.projectTypes = "প্রকল্পের ধরন অবশ্যই বাছাই করতে হবে।";
         }
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -47,30 +46,30 @@ const AddProjectTypes = () => {
             return;
         }
 
-        const projectType = {
+        const projecttype = {
             projectTypes: formData.projectTypes,
         };
 
         // Save Services information to the database
-        const result = await fetch(`${API_URL}/projecttypes`, {
+        const result = await fetch(`${API_URL}/projectTypes`, {
             method: 'POST',
             headers: {
                 'content-type': 'application/json',
             },
-            body: JSON.stringify(projectType)
+            body: JSON.stringify(projecttype)
         })
 
         const data = await result.json();
        
         if (data.insertedId) {
            
-            toast.success(`${formData.projectTypes} is added successfully`);
+            toast.success(`${formData.projectTypes} সফলভাবে ডেটাবেজে যুক্ত হয়েছে`);
             setFormData({ projectTypes: "" });
             setErrors({});
             
             revalidator.revalidate();
         } else {
-            toast.error('Failed to add project type information.');
+            toast.error('প্রকল্পের ধরন যুক্ত করতে ব্যর্থ হয়েছে');
         }
 };
 
@@ -89,14 +88,14 @@ const AddProjectTypes = () => {
 
     try {
       const result = await fetch(
-        `${API_URL}/projecttype/${_id}`,
+        `${API_URL}/projectType/${_id}`,
         {
           method: "DELETE",
         }
       );
 
       if (!result.ok) {
-        throw new Error("Delete failed");
+        throw new Error("ডিলিট ফেইলড");
       }
 
       const data = await result.json();
@@ -111,7 +110,7 @@ const AddProjectTypes = () => {
       }
     } catch (error) {
       console.error(error);
-      toast.error("প্রজেক্টের ধরন মুছে ফেলা সম্ভব নয়");
+      toast.error("প্রকল্পের ধরন মুছে ফেলা সম্ভব নয়");
     }
   };
 
@@ -160,7 +159,7 @@ return (
             <div className="mt-14 mx-2 my-5">
                 <div className="flex justify-center justify-items-center">
                     <h1 className="text-3xl font-bold text-center mb-10">
-                        মোট প্রকল্পের ধরন: {toBN(projecttypes.length)}
+                        মোট প্রকল্পের ধরন: {toBN(projectTypes.length)}
                     </h1>
                     &nbsp;&nbsp;&nbsp;&nbsp;
                     <Link to="/dashboard">
@@ -183,19 +182,19 @@ py-2 px-4 border border-blue-500 hover:border-transparent rounded-tl-md rounded-
                             </tr>
                         </thead>
                         <tbody>
-                            {projecttypes.map((projecttype, index) => (
-                                <tr key={projecttype._id}
+                            {projectTypes.map((projectType, index) => (
+                                <tr key={projectType._id}
                                     className="hover:bg-gray-100 text-xl"
                                 >   
                                     <td>{toBN(index + 1)}</td>       
-                                    <td>{projecttype.projectTypes}</td>
+                                    <td>{projectType.projectTypes}</td>
                                     <td>
-                                        <Link to={`/dashboard/projecttype/${projecttype._id}`}>
+                                        <Link to={`/dashboard/projecttype/${projectType._id}`}>
                                             <button className="btn btn-outline btn-accent m-1">
                                                 <HiPencilAlt /> সংশোধন
                                             </button>
                                         </Link>
-                                        <button onClick={() => handleDelete(projecttype._id)}
+                                        <button onClick={() => handleDelete(projectType._id)}
                                             className="btn btn-outline btn-error m-1">
                                                    {/* className="btn btn-outline btn-error m-1" disabled={true}> */}
                                             <MdDelete />বাতিল

@@ -26,13 +26,13 @@ const LoadProjects = () => {
   const [projectTypes, setProjectTypes] = useState([]);
   const [fiscalyears, setFiscalYears] = useState([]);
 
+  const [refresh, setRefresh] = useState(false);
 
   const [filters, setFilters] = useState({
     fiscalYearId: "",
     projectsTypeId: "",
     projectsName: "",
   });
-
 
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -85,7 +85,7 @@ const LoadProjects = () => {
     };
 
     fetchProjects();
-  }, [currentPage, filters]);
+  }, [currentPage, filters, refresh]);
 
 
   const handleFilterChange = (e) => {
@@ -144,26 +144,29 @@ const LoadProjects = () => {
     if (!confirmDelete) return;
 
     try {
-      await axios.delete(
-        `${API_URL}/project/${_id}`
-      );
+      const response = await axios.delete(
+            `${API_URL}/project/${_id}`
+        );
 
-      toast.success("প্রকল্পের তথ্য সফলভাবে মুছে ফেলা হয়েছে");
+        if (response.status === 200) {
 
-      // Refresh current page
-      revalidator.revalidate();
+            toast.success(
+                "প্রকল্পের তথ্য সফলভাবে মুছে ফেলা হয়েছে"
+            );
 
-      // If the last record on the page was deleted,
-      // move to the previous page
-      if (
-        projects.length === 1 &&
-        currentPage > 1
-      ) {
-        setCurrentPage((prev) => prev - 1);
-      } else {
-        // Trigger data reload
-        setCurrentPage((prev) => prev);
-      }
+            // Last record on current page deleted
+            if (
+                projects.length === 1 &&
+                currentPage > 1
+            ) {
+                setCurrentPage(prev => prev - 1);
+            } else {
+                // Reload table data
+                setRefresh(prev => !prev);
+            }
+
+        }
+
     } catch (error) {
       console.error("Delete Error:", error);
 

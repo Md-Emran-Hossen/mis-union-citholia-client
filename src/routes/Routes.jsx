@@ -29,6 +29,8 @@ import UpdateBenefits from "../pages/dashboardPages/UpdateBenefits";
 import UpdateProjectTypes from "../pages/dashboardPages/UpdateProjectTypes";
 import UpdateProjects from "../pages/dashboardPages/UpdateProjects";
 import LoadProjectGetByID from "../pages/dashboardPages/LoadProjectGetByID";
+import AddSingleProjects from "../pages/dashboardPages/AddSingleProjects";
+import AddSingleBeneficiaries from "../pages/dashboardPages/AddSingleBeneficiaries";
 
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -83,13 +85,13 @@ const router = createBrowserRouter([
       {
         path: "addFiscalYear",
         element: <AddFiscalYear />,
-        loader: () => fetch(`${API_URL}/fiscalyears`),
+        loader: () => fetch(`${API_URL}/fiscalYears`),
       },
       {
         //Load Fiscal Year get by id,
-        path: "/dashboard/fiscalyear/:id",
+        path: "/dashboard/fiscalYear/:id",
         element: <UpdateFiscalYear />,
-        loader: ({params}) => fetch(`${API_URL}/fiscalyear/${params.id}`),
+        loader: ({params}) => fetch(`${API_URL}/fiscalYear/${params.id}`),
       },
       {
         path: "addBenefits",
@@ -108,19 +110,29 @@ const router = createBrowserRouter([
         loader: () => fetch(`${API_URL}/beneficiaries-data`),
       },
       {
+        path: "addSingleBeneficiaries",
+        element: <AddSingleBeneficiaries />,
+        loader: () => fetch(`${API_URL}/beneficiaries-data`),
+      },
+      {
         path: "addProjectTypes",
         element: <AddProjectTypes />,
-        loader: () => fetch(`${API_URL}/projecttypes`),
+        loader: () => fetch(`${API_URL}/projectTypes`),
       },
       {
         //Load Project Type Get By Id,
-        path: "/dashboard/projecttype/:id",
+        path: "/dashboard/projectType/:id",
         element: <UpdateProjectTypes />,
-        loader: ({params}) => fetch(`${API_URL}/projecttype/${params.id}`),
+        loader: ({params}) => fetch(`${API_URL}/projectType/${params.id}`),
       },
       {
         path: "addProjects",
         element: <AddProjects />,
+        loader: () => fetch(`${API_URL}/projects`),
+      },
+      {
+        path: "addSingleProjects",
+        element: <AddSingleProjects />,
         loader: () => fetch(`${API_URL}/projects`),
       },
       {

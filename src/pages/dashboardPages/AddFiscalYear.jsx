@@ -13,7 +13,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 const AddFiscalYear = () => {
     const revalidator = useRevalidator();
     const loadedFiscalYears = useLoaderData();
-    const [fiscalyears, setFiscalyears] = useState(loadedFiscalYears || []);
+    const [fiscalYears, setFiscalYears] = useState(loadedFiscalYears || []);
 
     const [formData, setFormData] = useState({
         fiscalYear: '',
@@ -23,7 +23,7 @@ const AddFiscalYear = () => {
 
     // IMPORTANT: Update local state whenever loader data changes
     useEffect(() => {
-        setFiscalyears(loadedFiscalYears || []);
+        setFiscalYears(loadedFiscalYears || []);
     }, [loadedFiscalYears]);
 
 
@@ -52,7 +52,7 @@ const AddFiscalYear = () => {
         };
 
         // Save Services information to the database
-        const result = await fetch(`${API_URL}/fiscalyears`, {
+        const result = await fetch(`${API_URL}/fiscalYears`, {
             method: 'POST',
             headers: {
                 'content-type': 'application/json',
@@ -64,13 +64,13 @@ const AddFiscalYear = () => {
         // console.log("FOUND", data);
 
         if (data.insertedId) {
-            toast.success(`${formData.fiscalYear} is added successfully`);
+            toast.success(`${formData.fiscalYear} অর্থবছর সফলভাবে যুক্ত হয়েছে।`);
             setFormData({ fiscalYear: "" });
             setErrors({});
 
             revalidator.revalidate();
         } else {
-            toast.error('Failed to add fiscal year information.');
+            toast.error('অর্থবছরের তথ্য যোগ করতে ব্যর্থ হয়েছে।');
         }
     };
 
@@ -89,29 +89,29 @@ const AddFiscalYear = () => {
 
         try {
             const result = await fetch(
-                `${API_URL}/fiscalyear/${_id}`,
+                `${API_URL}/fiscalYear/${_id}`,
                 {
                     method: "DELETE",
                 }
             );
 
             if (!result.ok) {
-                throw new Error("Delete failed");
+                throw new Error("ডিলিট ফেইলড");
             }
 
             const data = await result.json();
 
             if (data.deletedCount > 0) {
-                toast.success("Fiscal Year deleted successfully");
+                toast.success("অর্থবছর ডেটা সফলভাবে ডিলিট হয়েছে");
 
                 // Reload loader data
                 revalidator.revalidate();
             } else {
-                toast.error("Data not found");
+                toast.error("ডেটা পাওয়া যায়নি");
             }
         } catch (error) {
             console.error(error);
-            toast.error("Unable to delete fiscal year");
+            toast.error("অর্থবছর ডিলিট করা সম্ভব হয়নি।");
         }
     };
 
@@ -161,7 +161,7 @@ const AddFiscalYear = () => {
                 <div className="mt-14 mx-2 my-5">
                     <div className="flex justify-center justify-items-center">
                         <h1 className="text-3xl font-bold text-center mb-10">
-                            অর্থবছর: {toBN(fiscalyears.length)}
+                            অর্থবছর: {toBN(fiscalYears.length)}
                         </h1>
                         &nbsp;&nbsp;&nbsp;&nbsp;
                         <Link to="/dashboard">
@@ -192,23 +192,23 @@ py-2 px-4 border border-blue-500 hover:border-transparent rounded-tl-md rounded-
                                 </thead>
                                 <tbody>
 
-                                    {fiscalyears.map((fiscalyear, index) => (
-                                        <tr key={fiscalyear._id}
+                                    {fiscalYears.map((fiscalYear, index) => (
+                                        <tr key={fiscalYear._id}
                                             className="hover:bg-gray-100 text-sm lg:text-base"
                                         >
                                             <td className="border border-gray-300 px-3 py-3 min-w-37.5 whitespace-normal wrap-break-word">
                                                 {toBN(index + 1)}
                                             </td>
                                             <td className="border border-gray-300 px-3 py-3 min-w-37.5 whitespace-normal wrap-break-word">
-                                                {fiscalyear.fiscalYear}
+                                                {fiscalYear.fiscalYear}
                                             </td>
                                             <td className="border border-gray-300 px-3 py-3 min-w-37.5 whitespace-normal wrap-break-word">
-                                                <Link to={`/dashboard/fiscalyear/${fiscalyear._id}`}>
+                                                <Link to={`/dashboard/fiscalYear/${fiscalYear._id}`}>
                                                     <button className="btn btn-outline btn-accent m-1">
                                                         <HiPencilAlt /> সংশোধন
                                                     </button>
                                                 </Link>
-                                                <button onClick={() => handleDelete(fiscalyear._id)}
+                                                <button onClick={() => handleDelete(fiscalYear._id)}
                                                     className="btn btn-outline btn-error m-1">
                                                     {/* className="btn btn-outline btn-error m-1" disabled={true}> */}
                                                     <MdDelete />বাতিল

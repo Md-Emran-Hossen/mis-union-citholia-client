@@ -28,6 +28,8 @@ const LoadBeneficiaries = () => {
   //   const [fiscalYearId, setFiscalYearId] = useState("");
   //   const [benefitsId, setBenefitsId] = useState("");
 
+  const [refresh, setRefresh] = useState(false);
+
   const [filters, setFilters] = useState({
     fiscalYearId: "",
     benefitsId: "",
@@ -91,7 +93,7 @@ const LoadBeneficiaries = () => {
     };
 
     fetchBeneficiaries();
-  }, [currentPage, filters]);
+  }, [currentPage, filters, refresh]);
 
 
   const handleFilterChange = (e) => {
@@ -144,32 +146,35 @@ const LoadBeneficiaries = () => {
   // Delete Beneficiary
   const handleDelete = async (_id) => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete this beneficiary?"
+      "আপনি কি নিশ্চিত যে আপনি এই উপকারভোগীর তথ্য মুছে ফেলতে চান?"
     );
 
     if (!confirmDelete) return;
 
     try {
-      await axios.delete(
+      const response = await axios.delete(
         `${API_URL}/beneficiary/${_id}`
       );
 
-      toast.success("Beneficiary deleted successfully");
+      if (response.status === 200) {
 
-      // Refresh current page
-      revalidator.revalidate();
+        toast.success(
+          "উপকারভোগীর তথ্য সফলভাবে মুছে ফেলা হয়েছে"
+        );
 
-      // If the last record on the page was deleted,
-      // move to the previous page
-      if (
-        beneficiaries.length === 1 &&
-        currentPage > 1
-      ) {
-        setCurrentPage((prev) => prev - 1);
-      } else {
-        // Trigger data reload
-        setCurrentPage((prev) => prev);
+        // Last record on current page deleted
+        if (
+          beneficiaries.length === 1 &&
+          currentPage > 1
+        ) {
+          setCurrentPage(prev => prev - 1);
+        } else {
+          // Reload table data
+          setRefresh(prev => !prev);
+        }
+
       }
+
     } catch (error) {
       console.error("Delete Error:", error);
 

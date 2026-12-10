@@ -17,7 +17,7 @@ const UpdateProjectTypes = () => {
                                 projectTypes
                             };
 
-        fetch(`${API_URL}/projecttype/${loadedData._id}`, {
+        fetch(`${API_URL}/projectType/${loadedData._id}`, {
             method: "PUT",
             headers: {
                 "content-type": "application/json",
