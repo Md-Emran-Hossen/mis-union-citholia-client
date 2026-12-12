@@ -2,6 +2,9 @@ import { useContext, useState } from "react";
 import { AuthContext } from "../../provider/AuthProvider";
 import { FiEdit } from "react-icons/fi"; // Importing react-icon
 
+
+const API_URL = import.meta.env.VITE_API_URL;
+
 const Profile = () => {
   const { user } = useContext(AuthContext);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -25,7 +28,7 @@ const Profile = () => {
 
       // Make API call to update user information
       const response = await fetch(
-        `https://the-master-full-stack-project-server.vercel.app/user/${user._id}`,
+        `${API_URL}/user/${user._id}`,
         {
           method: "PUT",
           headers: {

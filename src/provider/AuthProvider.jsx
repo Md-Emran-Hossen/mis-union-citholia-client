@@ -103,7 +103,7 @@ const AuthProvider = ({ children }) => {
       if (currentUser) {
         try {
           const res = await fetch(
-            `http://localhost:5000/user/${currentUser.uid}`
+            `${API_URL}/user/${currentUser.uid}`
           );
 
           if (!res.ok) {

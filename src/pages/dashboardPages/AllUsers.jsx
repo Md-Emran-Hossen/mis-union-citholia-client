@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { FaEdit, FaUserShield } from "react-icons/fa";
 import { ImBlocked } from "react-icons/im";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const AllUsers = () => {
   const [users, setUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -12,7 +14,7 @@ const AllUsers = () => {
   const [formData, setFormData] = useState({
     displayName: "",
     phone: "",
-    photoURL: "",
+    photoUrl: "",
     address: "",
   });
 
@@ -20,7 +22,8 @@ const AllUsers = () => {
   const fetchUsers = async () => {
     try {
       const response = await fetch(
-        "http://localhost:5000/users"
+        // "http://localhost:5000/users"
+        `${API_URL}/users`
       );
       const data = await response.json();
       setUsers(data);
@@ -41,10 +44,9 @@ const AllUsers = () => {
         ...selectedUser,
         isBlocked: !selectedUser?.isBlocked,
       };
-      console.log({ updatedUser });
 
       await fetch(
-        `https://the-master-full-stack-project-server.vercel.app/user/${selectedUser._id}`,
+        `${API_URL}/user/${selectedUser._id}`,
         {
           method: "PUT",
           headers: {
@@ -67,7 +69,7 @@ const AllUsers = () => {
       const updatedUser = { ...selectedUser, isAdmin: !selectedUser?.isAdmin };
 
       await fetch(
-        `https://the-master-full-stack-project-server.vercel.app/user/${selectedUser._id}`,
+        `${API_URL}/user/${selectedUser._id}`,
         {
           method: "PUT",
           headers: {
@@ -100,14 +102,14 @@ const AllUsers = () => {
     try {
       const updatedUser = {
         ...selectedUser,
-        displayName: formData.name,
+        displayName: formData.displayName,
         phone: formData.phone,
         photoUrl: formData.photoUrl,
         address: formData.address,
       };
 
       await fetch(
-        `https://the-master-full-stack-project-server.vercel.app/user/${selectedUser._id}`,
+        `${API_URL}/user/${selectedUser._id}`,
         {
           method: "PUT",
           headers: {
@@ -138,13 +140,13 @@ const AllUsers = () => {
       <table className="min-w-full bg-white border">
         <thead>
           <tr className="bg-gray-200 text-gray-600 text-left">
-            <th className="py-2 px-4 border">#</th>
-            <th className="py-2 px-4 border">Name</th>
-            <th className="py-2 px-4 border">Email</th>
-            <th className="py-2 px-4 border">Image</th>
-            <th className="py-2 px-4 border">Role</th>
-            <th className="py-2 px-4 border">Status</th>
-            <th className="py-2 px-4 border">Actions</th>
+            <th className="py-2 px-4 border">jzm</th>
+            <th className="py-2 px-4 border">নাম</th>
+            <th className="py-2 px-4 border">ই-মেইল</th>
+            <th className="py-2 px-4 border">ছবি</th>
+            <th className="py-2 px-4 border">রোল</th>
+            <th className="py-2 px-4 border">স্ট্যাটাস</th>
+            <th className="py-2 px-4 border">কার্যক্রম</th>
           </tr>
         </thead>
         <tbody>
@@ -169,13 +171,11 @@ const AllUsers = () => {
               <td className="py-2 px-4 border">
                 <button
                   onClick={() => handleClickedSetUserOrAdminRole(user)}
-                  className={`mr-2 p-2 rounded-full text-white ${
-                    user.isAdmin ? "bg-green-500" : "bg-blue-500"
-                  } ${
-                    user.email === "super-admin@dev-master.com"
+                  className={`mr-2 p-2 rounded-full text-white ${user.isAdmin ? "bg-green-500" : "bg-blue-500"
+                    } ${user.email === "super-admin@dev-master.com"
                       ? "opacity-50 cursor-not-allowed"
                       : ""
-                  }`}
+                    }`}
                   title="Toggle Admin/User"
                   disabled={user.email === "super-admin@dev-master.com"}
                 >
@@ -185,17 +185,16 @@ const AllUsers = () => {
                 <button
                   onClick={() => openEditModal(user)}
                   className="mr-2 p-2 rounded-full bg-yellow-500 text-white"
-                  title="Edit User"
+                  title="ব্যবহারকারী সংশোধন"
                 >
                   <FaEdit />
                 </button>
                 <button
                   onClick={() => handleClickedSetBlock(user)}
-                  className={`p-2 rounded-full bg-red-500 text-white ${
-                    user.email === "super-admin@dev-master.com"
+                  className={`p-2 rounded-full bg-red-500 text-white ${user.email === "super-admin@dev-master.com"
                       ? "opacity-50 cursor-not-allowed"
                       : ""
-                  }`}
+                    }`}
                   title="Block User"
                   disabled={user.email === "super-admin@dev-master.com"}
                 >
@@ -211,20 +210,20 @@ const AllUsers = () => {
       {isEditModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
           <div className="bg-white p-6 rounded-lg w-1/3">
-            <h3 className="text-xl mb-4">Edit User</h3>
+            <h3 className="text-xl mb-4">ব্যবহারকারীর তথ্য সংশোধন করুন</h3>
             <div className="mb-4">
-              <label className="block text-sm font-medium">Name:</label>
+              <label className="block text-sm font-medium">নাম:</label>
               <input
                 type="text"
                 className="w-full p-2 border rounded"
-                value={formData.name}
+                value={formData.displayName}
                 onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
+                  setFormData({ ...formData, displayName: e.target.value })
                 }
               />
             </div>
             <div className="mb-4">
-              <label className="block text-sm font-medium">Phone:</label>
+              <label className="block text-sm font-medium">মোবাইল:</label>
               <input
                 type="text"
                 className="w-full p-2 border rounded"
@@ -235,18 +234,18 @@ const AllUsers = () => {
               />
             </div>
             <div className="mb-4">
-              <label className="block text-sm font-medium">Photo URL:</label>
+              <label className="block text-sm font-medium">ছবি:</label>
               <input
                 type="text"
                 className="w-full p-2 border rounded"
-                value={formData.photoURL}
+                value={formData.photoUrl}
                 onChange={(e) =>
                   setFormData({ ...formData, photoUrl: e.target.value })
                 }
               />
             </div>
             <div className="mb-4">
-              <label className="block text-sm font-medium">Address:</label>
+              <label className="block text-sm font-medium">ঠিকানা:</label>
               <input
                 type="text"
                 className="w-full p-2 border rounded"
@@ -260,13 +259,13 @@ const AllUsers = () => {
               onClick={handleUpdate}
               className="bg-blue-500 text-white px-4 py-2 rounded"
             >
-              Save Changes
+              সংশোধন
             </button>
             <button
               onClick={() => setIsEditModalOpen(false)}
               className="bg-red-500 text-white px-4 py-2 rounded ml-4"
             >
-              Cancel
+              বাতিল
             </button>
           </div>
         </div>
@@ -283,9 +282,8 @@ const AllUsers = () => {
             </h3>
             <button
               onClick={handleBlock}
-              className={`bg-red-500 text-white px-4 py-2 rounded ${
-                selectedUser.isBlocked ? "bg-green-500" : "bg-red-500"
-              }`}
+              className={`bg-red-500 text-white px-4 py-2 rounded ${selectedUser.isBlocked ? "bg-green-500" : "bg-red-500"
+                }`}
             >
               {selectedUser.isBlocked ? "Unblock" : "Block"}
             </button>
