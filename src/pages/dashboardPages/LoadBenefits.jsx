@@ -5,13 +5,15 @@ import { Link, useLoaderData } from 'react-router';
 import { MdDelete } from 'react-icons/md';
 import {toBN} from 'react-en-bn';
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const LoadBenefits = () => {
     const loadedBenefits = useLoaderData();
     // console.log("Benefits Info", loadedBenefits);
     const [benefits, setBenefits] = useState(loadedBenefits);
 
     const handleDelete = (_id) => {
-        fetch(`http://localhost:5000/benefit/${_id}`, {
+        fetch(`${API_URL}/benefit/${_id}`, {
             method: "DELETE",
         })
             .then((res) => res.json())

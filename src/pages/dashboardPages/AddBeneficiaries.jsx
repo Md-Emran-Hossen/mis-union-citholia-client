@@ -75,7 +75,6 @@ const AddBeneficiaries = () => {
     fetchBeneficiaries();
   }, [currentPage, loadedBeneficiaries, loadedFiscalYears]);
 
-
   // Load fiscal year dropdown data
   useEffect(() => {
     const fetchFiscalYears = async () => {
@@ -91,7 +90,6 @@ const AddBeneficiaries = () => {
     };
     fetchFiscalYears();
   }, []);
-
 
   // Load benefit dropdown data
   useEffect(() => {
@@ -110,69 +108,209 @@ const AddBeneficiaries = () => {
     fetchBenefits();
   }, []);
 
-
-
   // Excel Upload Function
+  // const handleUpload = async (e) => {
+  //   e.preventDefault();
+
+  //   if (!fiscalYearId) {
+  //     setMessage("Please select a Fiscal Year");
+  //     return;
+  //   }
+
+  //   if (!benefitsId) {
+  //     setMessage("Please select a Benefit");
+  //     return;
+  //   }
+
+  //   if (!excelFile) {
+  //     setMessage("Please select an Excel file");
+  //     return;
+  //   }
+
+  //   const formData = new FormData();
+
+  //   formData.append("fiscalYearId", fiscalYearId);
+  //   formData.append("benefitsId", benefitsId);
+  //   formData.append("excelFile", excelFile);
+
+  //   try {
+  //     setLoading(true);
+  //     setMessage("");
+
+  //     const response = await axios.post(
+  //       `${API_URL}/upload-excel`,
+  //       formData
+  //     );
+
+  //     setMessage(
+  //       `${response.data.message}. Total Rows: ${response.data.insertedCount
+  //       }`
+  //     );
+
+  //     toast.success("Excel uploaded successfully");
+
+  //     setExcelFile(null);
+  //     setFiscalYearId("");
+  //     setBenefitsId("");
+
+  //     e.target.reset();
+
+  //     // Return to first page after uploading
+  //     setCurrentPage(1);
+
+  //     // Revalidate React Router loader
+  //     revalidator.revalidate();
+  //   } catch (error) {
+  //     console.error("Excel Upload Error:", error);
+
+  //     const errorMessage =
+  //       error.response?.data?.message ||
+  //       "Upload Failed";
+
+  //     setMessage(errorMessage);
+  //     toast.error(errorMessage);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleUpload = async (e) => {
     e.preventDefault();
 
+    const form = e.currentTarget;
+
     if (!fiscalYearId) {
-      setMessage("Please select a Fiscal Year");
+      setMessage("অনুগ্রহ করে একটি অর্থবছর নির্বাচন করুন");
       return;
     }
 
     if (!benefitsId) {
-      setMessage("Please select a Benefit");
+      setMessage("অনুগ্রহ করে উপকারের ধরন নির্বাচন করুন");
       return;
     }
 
     if (!excelFile) {
-      setMessage("Please select an Excel file");
+      setMessage("অনুগ্রহ করে একটি এক্সেল (Excel) ফাইল নির্বাচন করুন");
       return;
     }
-
-    const formData = new FormData();
-
-    formData.append("fiscalYearId", fiscalYearId);
-    formData.append("benefitsId", benefitsId);
-    formData.append("excelFile", excelFile);
 
     try {
       setLoading(true);
       setMessage("");
 
+      // Required Excel column names
+      const requiredColumns = [
+        "beneficiaryName",
+        "fatherName",
+        "motherName",
+        "gender",
+        "spouse",
+        "holdingNo",
+        "ward",
+        "village",
+        "identificationNumber",
+        "dob",
+        "mobileNo",
+      ];
+
+      // Normalize column names
+      const normalizeColumn = (column) =>
+        String(column || "")
+          .replace(/^\uFEFF/, "")
+          .trim()
+          .toLowerCase()
+          .replace(/[\s_-]+/g, "");
+
+      // Read Excel file
+      const arrayBuffer = await excelFile.arrayBuffer();
+
+      const workbook = XLSX.read(arrayBuffer, {
+        type: "array",
+      });
+
+      // Get first worksheet
+      const sheetName = workbook.SheetNames[0];
+
+      if (!sheetName) {
+        throw new Error("Excel ফাইলে কোনো Worksheet পাওয়া যায়নি");
+      }
+
+      const worksheet = workbook.Sheets[sheetName];
+
+      // Read first row as column headers
+      const excelData = XLSX.utils.sheet_to_json(worksheet, {
+        header: 1,
+        defval: "",
+        blankrows: false,
+      });
+
+      if (!excelData.length || !excelData[0].length) {
+        throw new Error("Excel ফাইলে Column Name পাওয়া যায়নি");
+      }
+
+      const excelColumns = excelData[0]
+        .map(normalizeColumn)
+        .filter(Boolean);
+
+      // Validate required columns
+      const missingColumns = requiredColumns.filter(
+        (column) =>
+          !excelColumns.includes(normalizeColumn(column))
+      );
+
+      if (missingColumns.length > 0) {
+        const message =
+          "Excel ফাইলে প্রয়োজনীয় Column Name নেই: " +
+          missingColumns.join(", ");
+
+        setMessage(message);
+        toast.error(message);
+        return;
+      }
+
+      // Prepare FormData
+      const formData = new FormData();
+
+      formData.append("fiscalYearId", fiscalYearId);
+      formData.append("benefitsId", benefitsId);
+      formData.append("excelFile", excelFile);
+
+      // Upload Excel file
       const response = await axios.post(
-        `${API_URL}/upload-excel`,
+        `${API_URL}/upload-beneficiary-excel`,
         formData
       );
 
       setMessage(
-        `${response.data.message}. Total Rows: ${response.data.insertedCount
-        }`
+        `${response.data.message}. Total Rows: ${response.data.insertedCount}`
       );
 
-      toast.success("Excel uploaded successfully");
+      toast.success("এক্সেল সফলভাবে আপলোড করা হয়েছে");
 
+      // Reset form
       setExcelFile(null);
       setFiscalYearId("");
       setBenefitsId("");
 
-      e.target.reset();
+      form.reset();
 
-      // Return to first page after uploading
+      // Return to first page
       setCurrentPage(1);
 
-      // Revalidate React Router loader
+      // Refresh data
       revalidator.revalidate();
+
     } catch (error) {
       console.error("Excel Upload Error:", error);
 
       const errorMessage =
         error.response?.data?.message ||
+        error.message ||
         "Upload Failed";
 
       setMessage(errorMessage);
       toast.error(errorMessage);
+
     } finally {
       setLoading(false);
     }
@@ -274,7 +412,12 @@ const AddBeneficiaries = () => {
           </select>
 
           <label className="block mb-2 font-semibold">
-            Select Excel File
+            <h4> এক্সেল ফাইল বাছাই করুন </h4>
+            <span className="text-red-600 text-xs font-bold">আপলোডের পূর্বে এক্সেল শীটের কলাম ঠিক রাখুন। স্টারযুক্ত কলামে অবশ্যই তথ্য প্রদান করুন। </span>
+            <span className="text-green-600 text-xs font-bold">
+              (beneficiaryName*, &nbsp; fatherName, &nbsp; motherName, &nbsp; gender*, &nbsp; spouse, &nbsp; holdingNo, &nbsp; ward,
+              &nbsp; village, &nbsp; identificationNumber*, &nbsp; dob*, &nbsp; mobileNo*)
+            </span>
           </label>
 
           <input

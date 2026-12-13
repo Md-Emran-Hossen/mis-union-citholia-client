@@ -11,6 +11,7 @@ import { toBN } from "react-en-bn";
 // import { MdDelete } from "react-icons/md";
 // import { HiPencilAlt } from 'react-icons/hi';
 import { FaEye } from 'react-icons/fa6';
+import * as XLSX from "xlsx";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -107,10 +108,75 @@ const AddProjects = () => {
     fetchProjectTypes();
   }, []);
 
-
   // Excel Upload Function
+  // const handleUpload = async (e) => {
+  //   e.preventDefault();
+
+  //   if (!fiscalYearId) {
+  //     setMessage("অনুগ্রহ করে একটি অর্থবছর নির্বাচন করুন");
+  //     return;
+  //   }
+
+  //   if (!projectsTypeId) {
+  //     setMessage("অনুগ্রহ করে প্রকল্পের ধরন নির্বাচন করুন");
+  //     return;
+  //   }
+
+  //   if (!excelFile) {
+  //     setMessage("অনুগ্রহ করে একটি এক্সেল (Excel) ফাইল নির্বাচন করুন");
+  //     return;
+  //   }
+
+  //   const formData = new FormData();
+  //   formData.append("fiscalYearId", fiscalYearId);
+  //   formData.append("projectsTypeId", projectsTypeId);
+  //   formData.append("excelFile", excelFile);
+
+  //   try {
+  //     setLoading(true);
+  //     setMessage("");
+
+  //     const response = await axios.post(
+  //       `${API_URL}/upload-projects-excel`,
+  //       formData
+  //     );
+
+  //     setMessage(
+  //       `${response.data.message}. Total Rows: ${response.data.insertedCount
+  //       }`
+  //     );
+
+  //     toast.success("এক্সেল সফলভাবে আপলোড করা হয়েছে");
+
+  //     setExcelFile(null);
+  //     setFiscalYearId("");
+  //     setProjectsTypeId("");
+
+  //     e.target.reset();
+
+  //     // Return to first page after uploading
+  //     setCurrentPage(1);
+
+  //     // Revalidate React Router loader
+  //     revalidator.revalidate();
+  //   } catch (error) {
+  //     console.error("Excel Upload Error:", error);
+
+  //     const errorMessage =
+  //       error.response?.data?.message ||
+  //       "Upload Failed";
+
+  //     setMessage(errorMessage);
+  //     toast.error(errorMessage);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
   const handleUpload = async (e) => {
     e.preventDefault();
+
+    const form = e.currentTarget;
 
     if (!fiscalYearId) {
       setMessage("অনুগ্রহ করে একটি অর্থবছর নির্বাচন করুন");
@@ -127,47 +193,121 @@ const AddProjects = () => {
       return;
     }
 
-    const formData = new FormData();
-    formData.append("fiscalYearId", fiscalYearId);
-    formData.append("projectsTypeId", projectsTypeId);
-    formData.append("excelFile", excelFile);
-
     try {
       setLoading(true);
       setMessage("");
 
+      // Required Excel column names
+      const requiredColumns = [
+        "projectsName",
+        "projectsDetails",
+        "projectBudget",
+        "projectImplementingPerson",
+        "numberOfBeneficiaries",
+        "projectLocation",
+        "ward",
+        "village",
+        "locationInMap",
+      ];
+
+      // Normalize column names
+      const normalizeColumn = (column) =>
+        String(column || "")
+          .replace(/^\uFEFF/, "")
+          .trim()
+          .toLowerCase()
+          .replace(/[\s_-]+/g, "");
+
+      // Read Excel file
+      const arrayBuffer = await excelFile.arrayBuffer();
+
+      const workbook = XLSX.read(arrayBuffer, {
+        type: "array",
+      });
+
+      // Get first worksheet
+      const sheetName = workbook.SheetNames[0];
+
+      if (!sheetName) {
+        throw new Error("Excel ফাইলে কোনো Worksheet পাওয়া যায়নি");
+      }
+
+      const worksheet = workbook.Sheets[sheetName];
+
+      // Read first row as column headers
+      const excelData = XLSX.utils.sheet_to_json(worksheet, {
+        header: 1,
+        defval: "",
+        blankrows: false,
+      });
+
+      if (!excelData.length || !excelData[0].length) {
+        throw new Error("Excel ফাইলে Column Name পাওয়া যায়নি");
+      }
+
+      const excelColumns = excelData[0]
+        .map(normalizeColumn)
+        .filter(Boolean);
+
+      // Validate required columns
+      const missingColumns = requiredColumns.filter(
+        (column) =>
+          !excelColumns.includes(normalizeColumn(column))
+      );
+
+      if (missingColumns.length > 0) {
+        const message =
+          "Excel ফাইলে প্রয়োজনীয় Column Name নেই: " +
+          missingColumns.join(", ");
+
+        setMessage(message);
+        toast.error(message);
+        return;
+      }
+
+      // Prepare FormData
+      const formData = new FormData();
+
+      formData.append("fiscalYearId", fiscalYearId);
+      formData.append("projectsTypeId", projectsTypeId);
+      formData.append("excelFile", excelFile);
+
+      // Upload Excel file
       const response = await axios.post(
         `${API_URL}/upload-projects-excel`,
         formData
       );
 
       setMessage(
-        `${response.data.message}. Total Rows: ${response.data.insertedCount
-        }`
+        `${response.data.message}. Total Rows: ${response.data.insertedCount}`
       );
 
       toast.success("এক্সেল সফলভাবে আপলোড করা হয়েছে");
 
+      // Reset form
       setExcelFile(null);
       setFiscalYearId("");
       setProjectsTypeId("");
 
-      e.target.reset();
+      form.reset();
 
-      // Return to first page after uploading
+      // Return to first page
       setCurrentPage(1);
 
-      // Revalidate React Router loader
+      // Refresh data
       revalidator.revalidate();
+
     } catch (error) {
       console.error("Excel Upload Error:", error);
 
       const errorMessage =
         error.response?.data?.message ||
+        error.message ||
         "Upload Failed";
 
       setMessage(errorMessage);
       toast.error(errorMessage);
+
     } finally {
       setLoading(false);
     }
@@ -269,7 +409,13 @@ const AddProjects = () => {
           </select>
 
           <label className="block mb-2 font-semibold">
-            ফাইল বাছাই করুন
+            <h4> এক্সেল ফাইল বাছাই করুন </h4>
+            <span className="text-red-600 text-xs font-bold">আপলোডের পূর্বে এক্সেল শীটের কলাম ঠিক রাখুন। স্টারযুক্ত কলামে অবশ্যই তথ্য প্রদান করুন। </span>
+            
+            <span className="text-green-600 text-xs font-bold">
+              (projectsName*, &nbsp; projectsDetails, &nbsp; projectBudget*, &nbsp; projectImplementingPerson, &nbsp; numberOfBeneficiaries, &nbsp; projectLocation*, 
+                &nbsp; ward, &nbsp; village, &nbsp; locationInMap)
+            </span>
           </label>
 
           <input

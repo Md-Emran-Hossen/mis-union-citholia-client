@@ -31,6 +31,7 @@ import UpdateProjects from "../pages/dashboardPages/UpdateProjects";
 import LoadProjectGetByID from "../pages/dashboardPages/LoadProjectGetByID";
 import AddSingleProjects from "../pages/dashboardPages/AddSingleProjects";
 import AddSingleBeneficiaries from "../pages/dashboardPages/AddSingleBeneficiaries";
+// import DownloadBeneficiaries from "../pages/dashboardPages/DownloadBeneficiaries";
 
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -91,7 +92,7 @@ const router = createBrowserRouter([
         //Load Fiscal Year get by id,
         path: "/dashboard/fiscalYear/:id",
         element: <UpdateFiscalYear />,
-        loader: ({params}) => fetch(`${API_URL}/fiscalYear/${params.id}`),
+        loader: ({ params }) => fetch(`${API_URL}/fiscalYear/${params.id}`),
       },
       {
         path: "addBenefits",
@@ -102,7 +103,7 @@ const router = createBrowserRouter([
         //Load Benefit Year get by id,
         path: "/dashboard/benefit/:id",
         element: <UpdateBenefits />,
-        loader: ({params}) => fetch(`${API_URL}/benefit/${params.id}`),
+        loader: ({ params }) => fetch(`${API_URL}/benefit/${params.id}`),
       },
       {
         path: "addBeneficiaries",
@@ -114,6 +115,13 @@ const router = createBrowserRouter([
         element: <AddSingleBeneficiaries />,
         loader: () => fetch(`${API_URL}/beneficiaries-data`),
       },
+      // {
+      //   // Download Beneficiaries data 
+      //   path: "downloadBeneficiaries",
+      //   element: <DownloadBeneficiaries />,
+      //   loader: () => fetch(`${API_URL}/download-beneficiaries-excel`),
+      // },
+
       {
         path: "addProjectTypes",
         element: <AddProjectTypes />,
@@ -123,7 +131,7 @@ const router = createBrowserRouter([
         //Load Project Type Get By Id,
         path: "/dashboard/projectType/:id",
         element: <UpdateProjectTypes />,
-        loader: ({params}) => fetch(`${API_URL}/projectType/${params.id}`),
+        loader: ({ params }) => fetch(`${API_URL}/projectType/${params.id}`),
       },
       {
         path: "addProjects",
@@ -139,13 +147,13 @@ const router = createBrowserRouter([
         //Load Project Get By Id,
         path: "/dashboard/loadProject/:id",
         element: <LoadProjectGetByID />,
-        loader: ({params}) => fetch(`${API_URL}/project/${params.id}`),
+        loader: ({ params }) => fetch(`${API_URL}/project/${params.id}`),
       },
       {
         //Load Project Data Get By Id,
         path: "/dashboard/project/:id",
         element: <UpdateProjects />,
-        loader: ({params}) => fetch(`${API_URL}/project/${params.id}`),
+        loader: ({ params }) => fetch(`${API_URL}/project/${params.id}`),
       },
       {
         path: "loadBenefits",
@@ -156,13 +164,13 @@ const router = createBrowserRouter([
         //  Update beneficiary,
         path: "/dashboard/beneficiary/:id",
         element: <UpdateBeneficiaries />,
-        loader: ({params}) => fetch(`${API_URL}/beneficiary/${params.id}`),
+        loader: ({ params }) => fetch(`${API_URL}/beneficiary/${params.id}`),
       },
       {
         //Load Beneficiary Get By Id,
         path: "/dashboard/loadBeneficiary/:id",
         element: <LoadBeneficiaryGetByID />,
-        loader: ({params}) => fetch(`${API_URL}/beneficiary/${params.id}`),
+        loader: ({ params }) => fetch(`${API_URL}/beneficiary/${params.id}`),
       },
       {
         path: "loadBeneficiaries",
@@ -172,7 +180,7 @@ const router = createBrowserRouter([
       {
         path: "loadProjects",
         element: <LoadProjects />,
-         loader: () => fetch(`${API_URL}/filter-projects-data`),
+        loader: () => fetch(`${API_URL}/filter-projects-data`),
       },
       {
         path: "messages",

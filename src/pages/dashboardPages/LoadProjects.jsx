@@ -11,6 +11,7 @@ import { toBN } from "react-en-bn";
 import { MdDelete } from "react-icons/md";
 import { HiPencilAlt } from 'react-icons/hi';
 import { FaEye } from 'react-icons/fa6';
+import { FaFileExcel } from "react-icons/fa";
 
 
 const API_URL = import.meta.env.VITE_API_URL;
@@ -87,7 +88,6 @@ const LoadProjects = () => {
     fetchProjects();
   }, [currentPage, filters, refresh]);
 
-
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
 
@@ -99,7 +99,6 @@ const LoadProjects = () => {
     // Reset pagination when filter changes
     setCurrentPage(1);
   };
-
 
   // Load fiscal year dropdown data
   useEffect(() => {
@@ -116,7 +115,6 @@ const LoadProjects = () => {
     };
     fetchFiscalYears();
   }, []);
-
 
   // Load project type dropdown data
   useEffect(() => {
@@ -145,27 +143,27 @@ const LoadProjects = () => {
 
     try {
       const response = await axios.delete(
-            `${API_URL}/project/${_id}`
+        `${API_URL}/project/${_id}`
+      );
+
+      if (response.status === 200) {
+
+        toast.success(
+          "প্রকল্পের তথ্য সফলভাবে মুছে ফেলা হয়েছে"
         );
 
-        if (response.status === 200) {
-
-            toast.success(
-                "প্রকল্পের তথ্য সফলভাবে মুছে ফেলা হয়েছে"
-            );
-
-            // Last record on current page deleted
-            if (
-                projects.length === 1 &&
-                currentPage > 1
-            ) {
-                setCurrentPage(prev => prev - 1);
-            } else {
-                // Reload table data
-                setRefresh(prev => !prev);
-            }
-
+        // Last record on current page deleted
+        if (
+          projects.length === 1 &&
+          currentPage > 1
+        ) {
+          setCurrentPage(prev => prev - 1);
+        } else {
+          // Reload table data
+          setRefresh(prev => !prev);
         }
+
+      }
 
     } catch (error) {
       console.error("Delete Error:", error);
@@ -174,6 +172,34 @@ const LoadProjects = () => {
         error.response?.data?.message ||
         "প্রকল্পের তথ্য মুছে ফেলা সম্ভব হয়নি"
       );
+    }
+  };
+
+  //Excel download
+  const downloadProjectsExcel = () => {
+    try {
+      const fiscalYearId = filters.fiscalYearId || "";
+
+      const downloadUrl =
+        //  `http://localhost:5000/download-projects-excel` +
+        `${API_URL}/download-projects-excel` +
+        `?fiscalYearId=${encodeURIComponent(fiscalYearId)}`;
+
+      // Direct browser download
+      const link = document.createElement("a");
+
+      link.href = downloadUrl;
+      link.download = "projects.xlsx";
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      toast.success("ফাইল ডাউনলোড শুরু হয়েছে!");
+
+    } catch (error) {
+      console.error("Excel Download Error:", error);
+      toast.error("ফাইল ডাউনলোড করা যায়নি!");
     }
   };
 
@@ -273,20 +299,108 @@ const LoadProjects = () => {
         </form>
       </div>
 
-      {/* Beneficiary Table */}
+      {/* Projects Table */}
       <div className="mt-14 mx-2 my-5">
-        <div className="flex flex-wrap justify-center items-center gap-4 mb-10">
-          <h1 className="text-3xl font-bold text-center">
-            মোট প্রকল্প:{" "}
-            {toBN(totalProjects)}
-          </h1>
 
-          <Link
-            to="/dashboard"
-            className="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-2 px-4 border border-blue-500 hover:border-transparent rounded-tl-md rounded-br-md"
+        <div className="w-full mb-8 px-3 sm:px-4 lg:px-6">
+          <div
+            className="
+                              w-full max-w-screen-2xl mx-auto
+                              flex flex-col
+                              sm:flex-row
+                              sm:flex-wrap
+                              lg:flex-nowrap
+                              items-center
+                              justify-between
+                              gap-4 sm:gap-5
+                              p-4 sm:p-5 lg:p-6
+                              bg-white
+                              rounded-xl
+                              shadow-sm
+                              border border-gray-200
+                            "
           >
-            ড্যাশবোর্ড
-          </Link>
+            {/* Total Projects */}
+            <div className="w-full sm:flex-1 text-center sm:text-left">
+              <h1
+                className="
+                              text-xs
+                              sm:text-sm
+                              lg:text-xl
+                              xl:text-2xl
+                              font-bold
+                              text-gray-800
+                              leading-tight
+                            "
+              >
+                মোট প্রকল্প:
+                <span className="text-green-700 ml-2">
+                  {toBN(totalProjects)}
+                </span>
+              </h1>
+            </div>
+
+            {/* Action Buttons */}
+            <div
+              className="
+                              w-full sm:w-auto
+                              flex flex-col
+                              xs:flex-row
+                              sm:flex-row
+                              items-stretch sm:items-center
+                              justify-center
+                              gap-3
+                            "
+            >
+              {/* Excel Download */}
+              <button
+                type="button"
+                onClick={downloadProjectsExcel}
+                disabled={loading}
+                className="
+                              btn btn-success text-white
+                              w-full sm:w-auto
+                              min-h-11
+                              px-5
+                              text-xs
+                              sm:text-sm
+                              lg:text-xl
+                              xl:text-2xl 
+                              whitespace-nowrap
+                              disabled:opacity-50
+                            "
+              >
+                <FaFileExcel className="text-xl" />
+                {loading ? "Downloading..." : "ডাউনলোড"}
+              </button>
+
+              {/* Dashboard */}
+              <Link
+                to="/dashboard"
+                className="
+                              w-full sm:w-auto
+                              text-center
+                              text-xs
+                              sm:text-sm
+                              lg:text-xl
+                              xl:text-2xl
+                              bg-transparent
+                              hover:bg-blue-500
+                              text-blue-700
+                              hover:text-white
+                              font-semibold
+                              py-2.5 px-5
+                              border border-blue-500
+                              hover:border-transparent
+                              rounded-tl-md rounded-br-md
+                              transition-colors
+                              whitespace-nowrap
+                            "
+              >
+                ড্যাশবোর্ড
+              </Link>
+            </div>
+          </div>
         </div>
 
         {/* ---------- table section start------------- */}
