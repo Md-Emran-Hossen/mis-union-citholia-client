@@ -31,8 +31,20 @@ import UpdateProjects from "../pages/dashboardPages/UpdateProjects";
 import LoadProjectGetByID from "../pages/dashboardPages/LoadProjectGetByID";
 import AddSingleProjects from "../pages/dashboardPages/AddSingleProjects";
 import AddSingleBeneficiaries from "../pages/dashboardPages/AddSingleBeneficiaries";
-// import DownloadBeneficiaries from "../pages/dashboardPages/DownloadBeneficiaries";
-
+import AddYear from "../pages/dashboardPages/cashbookPages/AddYear";
+import UpdateYear from "../pages/dashboardPages/cashbookPages/UpdateYear";
+import AddMonths from "../pages/dashboardPages/cashbookPages/AddMonths";
+import UpdateMonth from "../pages/dashboardPages/cashbookPages/UpdateMonth";
+import AddMonthlyIncome from "../pages/dashboardPages/cashbookPages/AddMonthlyIncome";
+import AddMonthlyExpense from "../pages/dashboardPages/cashbookPages/AddMonthlyExpense";
+import LoadMonthlyIncome from "../pages/dashboardPages/cashbookPages/LoadMonthlyIncome";
+import LoadMonthlyExpense from "../pages/dashboardPages/cashbookPages/LoadMonthlyExpense";
+import UpdateMonthlyIncome from "../pages/dashboardPages/cashbookPages/UpdateMonthlyIncome";
+import UpdateMonthlyExpense from "../pages/dashboardPages/cashbookPages/UpdateMonthlyExpense";
+import AddCashbookData from "../pages/dashboardPages/cashbookPages/AddCashbookData";
+import LoadCashbook from "../pages/dashboardPages/cashbookPages/LoadCashbook";
+import UpdateCashbookData from "../pages/dashboardPages/cashbookPages/UpdateCashbookData";
+import LoadCashbookStatement from "../pages/dashboardPages/cashbookPages/LoadCashbookStatement";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -115,13 +127,6 @@ const router = createBrowserRouter([
         element: <AddSingleBeneficiaries />,
         loader: () => fetch(`${API_URL}/beneficiaries-data`),
       },
-      // {
-      //   // Download Beneficiaries data 
-      //   path: "downloadBeneficiaries",
-      //   element: <DownloadBeneficiaries />,
-      //   loader: () => fetch(`${API_URL}/download-beneficiaries-excel`),
-      // },
-
       {
         path: "addProjectTypes",
         element: <AddProjectTypes />,
@@ -185,6 +190,84 @@ const router = createBrowserRouter([
       {
         path: "messages",
         element: <Messages />,
+      },
+      {
+        path: "addYear",
+        element: <AddYear />,
+        loader: () => fetch(`${API_URL}/years`),
+      },
+      {
+        //Load Year get by id,
+        path: "/dashboard/year/:id",
+        element: <UpdateYear />,
+        loader: ({ params }) => fetch(`${API_URL}/year/${params.id}`),
+      },
+      {
+        path: "addMonth",
+        element: <AddMonths />,
+        loader: () => fetch(`${API_URL}/months`),
+      },
+      {
+        //Load Month get by id,
+        path: "/dashboard/month/:id",
+        element: <UpdateMonth />,
+        loader: ({ params }) => fetch(`${API_URL}/month/${params.id}`),
+      },
+      {
+        // income
+        path: "addMonthlyIncome",
+        element: <AddMonthlyIncome />,
+        // loader: () => fetch(`${API_URL}/monthly-income-data`),
+      },
+      {
+        // expense
+        path: "addMonthlyExpense",
+        element: <AddMonthlyExpense />,
+        // loader: () => fetch(`${API_URL}/monthly-income-data`),
+      },
+      {
+        path: "loadMonthlyIncome",
+        element: <LoadMonthlyIncome />,
+        loader: () => fetch(`${API_URL}/filter-monthly-income-data`),
+      },
+      {
+        //Load Income get by id,
+        path: "/dashboard/income/:id",
+        element: <UpdateMonthlyIncome />,
+        loader: ({ params }) => fetch(`${API_URL}/income/${params.id}`),
+      },
+      {
+        path: "loadMonthlyExpense",
+        element: <LoadMonthlyExpense />,
+        loader: () => fetch(`${API_URL}/filter-monthly-expense-data`),
+      },
+      {
+        //Load Expense get by id,
+        path: "/dashboard/expense/:id",
+        element: <UpdateMonthlyExpense />,
+        loader: ({ params }) => fetch(`${API_URL}/expense/${params.id}`),
+      },
+      {
+        // Cash Book
+        path: "addCashBookData",
+        element: <AddCashbookData />,
+        // loader: () => fetch(`${API_URL}/monthly-income-data`),
+      },
+      {
+        path: "loadCashBook",
+        element: <LoadCashbook />,
+        loader: () => fetch(`${API_URL}/filter-monthly-cashbook-data`),
+      },
+       {
+        path: "loadCashBookStatement",
+        element: <LoadCashbookStatement />,
+        loader: () => fetch(`${API_URL}/load-cashbook-statement`),
+      },
+      {
+        //Load Cashbook Data get by id,
+        path: "/dashboard/cashbook/:id",
+        element: <UpdateCashbookData />,
+        loader: ({ params }) => fetch(`${API_URL}/cashbook/${params.id}`),
       },
       {
         path: "messages/:id",

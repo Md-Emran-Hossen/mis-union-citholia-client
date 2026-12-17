@@ -38,7 +38,6 @@ const LoadBeneficiaries = () => {
     mobileNo: "",
   });
 
-
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [dataLoading, setDataLoading] = useState(false);
@@ -50,6 +49,7 @@ const LoadBeneficiaries = () => {
     fiscalYear: '',
     benefitsName: '',
     identificationNumber: '',
+    mobileNo: '',
   });
 
   const limit = 10;
@@ -67,8 +67,7 @@ const LoadBeneficiaries = () => {
               limit,
               fiscalYearId: filters.fiscalYearId,
               benefitsId: filters.benefitsId,
-              identificationNumber:
-                filters.identificationNumber,
+              identificationNumber: filters.identificationNumber,
               mobileNo: filters.mobileNo,
             },
           }
@@ -170,7 +169,6 @@ const LoadBeneficiaries = () => {
           // Reload table data
           setRefresh(prev => !prev);
         }
-
       }
 
     } catch (error) {
@@ -182,7 +180,6 @@ const LoadBeneficiaries = () => {
       );
     }
   };
-
 
   const downloadBeneficiariesExcel = () => {
     try {
@@ -210,7 +207,6 @@ const LoadBeneficiaries = () => {
       toast.error("Excel ফাইল ডাউনলোড করা যায়নি!");
     }
   };
-
 
   return (
     <>
