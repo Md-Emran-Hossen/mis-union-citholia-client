@@ -26,7 +26,7 @@ const LoadCashbookStatement = () => {
     const [months, setMonths] = useState([]);
     const [years, setYears] = useState([]);
 
-      // Load year dropdown data
+    // Load year dropdown data
     useEffect(() => {
         const fetchYears = async () => {
             try {
@@ -342,7 +342,8 @@ const LoadCashbookStatement = () => {
                                         <th>ভাউচার নম্বর</th>
                                         <th>বিলের পরিমাণ</th>
                                         <th>চেক নম্বর</th>
-                                        <th>চেকের পরিমাণ</th>
+                                        <th>চেকে টাকার পরিমাণ</th>
+                                        <th>সমাপনী স্থিতি</th>
                                         <th>মন্তব্য</th>
                                     </tr>
                                 </thead>
@@ -381,7 +382,7 @@ const LoadCashbookStatement = () => {
                                                 <td>
                                                     ৳ {formatAmount(item.chequeAmount)}
                                                 </td>
-
+                                                <td></td>
                                                 <td>{item.remarks || "-"}</td>
                                             </tr>
                                         ))
@@ -419,8 +420,9 @@ const LoadCashbookStatement = () => {
                                             <td>
                                                 ৳ {formatAmount(summary.totalChequeAmount)}
                                             </td>
-
-                                            <td></td>
+                                            <td>
+                                                স্থিতি:= ৳ {formatAmount(summary.totalReceivedTaxAmount - summary.totalChequeAmount)}
+                                            </td>
                                         </tr>
                                     </tfoot>
                                 )}

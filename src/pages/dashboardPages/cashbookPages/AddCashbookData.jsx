@@ -291,7 +291,7 @@ const AddCashbookData = () => {
                     >
                         {loading
                             ? "Uploading..."
-                            : "এক্সেল ফাইল যোগ করুন"}
+                            : "আপলোড এক্সেল ফাইল"}
                     </button>
                 </form>
 

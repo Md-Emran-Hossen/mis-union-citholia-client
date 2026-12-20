@@ -9,38 +9,33 @@ import DashboardLayout from "../layout/DashboardLayout";
 import RegisterPage from "../pages/RegisterPage";
 import AllUsers from "../pages/dashboardPages/AllUsers";
 import Profile from "../pages/dashboardPages/Profile";
-import Messages from "../pages/dashboardPages/Messages";
-import CreateMessage from "../pages/dashboardPages/CreateMessages";
-import MessageDetails from "../pages/dashboardPages/MessageDetails";
 
-import AddBenefits from "../pages/dashboardPages/AddBenefits";
-import AddBeneficiaries from "../pages/dashboardPages/AddBeneficiaries";
-import AddProjectTypes from "../pages/dashboardPages/AddProjectTypes";
-import LoadBeneficiaries from "../pages/dashboardPages/LoadBeneficiaries";
-import LoadProjects from "../pages/dashboardPages/LoadProjects";
-import LoadBenefits from "../pages/dashboardPages/LoadBenefits";
-import AddFiscalYear from "../pages/dashboardPages/AddFiscalYear";
-import AddProjects from "../pages/dashboardPages/AddProjects";
+import AddBenefits from "../pages/dashboardPages/commonPages/AddBenefits";
+import LoadBenefits from "../pages/dashboardPages/commonPages/LoadBenefits";
+import AddProjectTypes from "../pages/dashboardPages/commonPages/AddProjectTypes";
+import AddFiscalYear from "../pages/dashboardPages/commonPages/AddFiscalYear";
+import UpdateFiscalYear from "../pages/dashboardPages/commonPages/UpdateFiscalYear";
+import UpdateBenefits from "../pages/dashboardPages/commonPages/UpdateBenefits";
+import UpdateProjectTypes from "../pages/dashboardPages/commonPages/UpdateProjectTypes";
+
+import AddBeneficiaries from "../pages/dashboardPages/beneficiaries/AddBeneficiaries";
+import AddSingleBeneficiaries from "../pages/dashboardPages/beneficiaries/AddSingleBeneficiaries";
+import LoadBeneficiaries from "../pages/dashboardPages/beneficiaries/LoadBeneficiaries";
+import UpdateBeneficiaries from "../pages/dashboardPages/beneficiaries/UpdateBeneficiaries";
+import LoadBeneficiaryGetByID from "../pages/dashboardPages/beneficiaries/LoadBeneficiaryGetByID";
+
+import LoadProjects from "../pages/dashboardPages/projects/LoadProjects";
+import AddProjects from "../pages/dashboardPages/projects/AddProjects";
+import UpdateProjects from "../pages/dashboardPages/projects/UpdateProjects";
+import LoadProjectGetByID from "../pages/dashboardPages/projects/LoadProjectGetByID";
+import AddSingleProjects from "../pages/dashboardPages/projects/AddSingleProjects";
+
 import Dashboard from "../pages/dashboardPages/Dashboard";
-import UpdateBeneficiaries from "../pages/dashboardPages/UpdateBeneficiaries";
-import LoadBeneficiaryGetByID from "../pages/dashboardPages/LoadBeneficiaryGetByID";
-import UpdateFiscalYear from "../pages/dashboardPages/UpdateFiscalYear";
-import UpdateBenefits from "../pages/dashboardPages/UpdateBenefits";
-import UpdateProjectTypes from "../pages/dashboardPages/UpdateProjectTypes";
-import UpdateProjects from "../pages/dashboardPages/UpdateProjects";
-import LoadProjectGetByID from "../pages/dashboardPages/LoadProjectGetByID";
-import AddSingleProjects from "../pages/dashboardPages/AddSingleProjects";
-import AddSingleBeneficiaries from "../pages/dashboardPages/AddSingleBeneficiaries";
+
 import AddYear from "../pages/dashboardPages/cashbookPages/AddYear";
 import UpdateYear from "../pages/dashboardPages/cashbookPages/UpdateYear";
 import AddMonths from "../pages/dashboardPages/cashbookPages/AddMonths";
 import UpdateMonth from "../pages/dashboardPages/cashbookPages/UpdateMonth";
-import AddMonthlyIncome from "../pages/dashboardPages/cashbookPages/AddMonthlyIncome";
-import AddMonthlyExpense from "../pages/dashboardPages/cashbookPages/AddMonthlyExpense";
-import LoadMonthlyIncome from "../pages/dashboardPages/cashbookPages/LoadMonthlyIncome";
-import LoadMonthlyExpense from "../pages/dashboardPages/cashbookPages/LoadMonthlyExpense";
-import UpdateMonthlyIncome from "../pages/dashboardPages/cashbookPages/UpdateMonthlyIncome";
-import UpdateMonthlyExpense from "../pages/dashboardPages/cashbookPages/UpdateMonthlyExpense";
 import AddCashbookData from "../pages/dashboardPages/cashbookPages/AddCashbookData";
 import LoadCashbook from "../pages/dashboardPages/cashbookPages/LoadCashbook";
 import UpdateCashbookData from "../pages/dashboardPages/cashbookPages/UpdateCashbookData";
@@ -188,10 +183,6 @@ const router = createBrowserRouter([
         loader: () => fetch(`${API_URL}/filter-projects-data`),
       },
       {
-        path: "messages",
-        element: <Messages />,
-      },
-      {
         path: "addYear",
         element: <AddYear />,
         loader: () => fetch(`${API_URL}/years`),
@@ -214,40 +205,6 @@ const router = createBrowserRouter([
         loader: ({ params }) => fetch(`${API_URL}/month/${params.id}`),
       },
       {
-        // income
-        path: "addMonthlyIncome",
-        element: <AddMonthlyIncome />,
-        // loader: () => fetch(`${API_URL}/monthly-income-data`),
-      },
-      {
-        // expense
-        path: "addMonthlyExpense",
-        element: <AddMonthlyExpense />,
-        // loader: () => fetch(`${API_URL}/monthly-income-data`),
-      },
-      {
-        path: "loadMonthlyIncome",
-        element: <LoadMonthlyIncome />,
-        loader: () => fetch(`${API_URL}/filter-monthly-income-data`),
-      },
-      {
-        //Load Income get by id,
-        path: "/dashboard/income/:id",
-        element: <UpdateMonthlyIncome />,
-        loader: ({ params }) => fetch(`${API_URL}/income/${params.id}`),
-      },
-      {
-        path: "loadMonthlyExpense",
-        element: <LoadMonthlyExpense />,
-        loader: () => fetch(`${API_URL}/filter-monthly-expense-data`),
-      },
-      {
-        //Load Expense get by id,
-        path: "/dashboard/expense/:id",
-        element: <UpdateMonthlyExpense />,
-        loader: ({ params }) => fetch(`${API_URL}/expense/${params.id}`),
-      },
-      {
         // Cash Book
         path: "addCashBookData",
         element: <AddCashbookData />,
@@ -268,14 +225,6 @@ const router = createBrowserRouter([
         path: "/dashboard/cashbook/:id",
         element: <UpdateCashbookData />,
         loader: ({ params }) => fetch(`${API_URL}/cashbook/${params.id}`),
-      },
-      {
-        path: "messages/:id",
-        element: <MessageDetails />,
-      },
-      {
-        path: "createMessage",
-        element: <CreateMessage />,
       },
     ],
   },

@@ -108,71 +108,6 @@ const AddProjects = () => {
     fetchProjectTypes();
   }, []);
 
-  // Excel Upload Function
-  // const handleUpload = async (e) => {
-  //   e.preventDefault();
-
-  //   if (!fiscalYearId) {
-  //     setMessage("অনুগ্রহ করে একটি অর্থবছর নির্বাচন করুন");
-  //     return;
-  //   }
-
-  //   if (!projectsTypeId) {
-  //     setMessage("অনুগ্রহ করে প্রকল্পের ধরন নির্বাচন করুন");
-  //     return;
-  //   }
-
-  //   if (!excelFile) {
-  //     setMessage("অনুগ্রহ করে একটি এক্সেল (Excel) ফাইল নির্বাচন করুন");
-  //     return;
-  //   }
-
-  //   const formData = new FormData();
-  //   formData.append("fiscalYearId", fiscalYearId);
-  //   formData.append("projectsTypeId", projectsTypeId);
-  //   formData.append("excelFile", excelFile);
-
-  //   try {
-  //     setLoading(true);
-  //     setMessage("");
-
-  //     const response = await axios.post(
-  //       `${API_URL}/upload-projects-excel`,
-  //       formData
-  //     );
-
-  //     setMessage(
-  //       `${response.data.message}. Total Rows: ${response.data.insertedCount
-  //       }`
-  //     );
-
-  //     toast.success("এক্সেল সফলভাবে আপলোড করা হয়েছে");
-
-  //     setExcelFile(null);
-  //     setFiscalYearId("");
-  //     setProjectsTypeId("");
-
-  //     e.target.reset();
-
-  //     // Return to first page after uploading
-  //     setCurrentPage(1);
-
-  //     // Revalidate React Router loader
-  //     revalidator.revalidate();
-  //   } catch (error) {
-  //     console.error("Excel Upload Error:", error);
-
-  //     const errorMessage =
-  //       error.response?.data?.message ||
-  //       "Upload Failed";
-
-  //     setMessage(errorMessage);
-  //     toast.error(errorMessage);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
   const handleUpload = async (e) => {
     e.preventDefault();
 
@@ -439,7 +374,7 @@ const AddProjects = () => {
           >
             {loading
               ? "Uploading..."
-              : "এক্সেল ফাইল যোগ করুন"}
+              : "আপলোড এক্সেল ফাইল"}
           </button>
         </form>
 

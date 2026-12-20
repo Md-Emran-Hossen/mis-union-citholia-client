@@ -56,7 +56,7 @@ const LoadCashbook = () => {
     const limit = 10;
 
     useEffect(() => {
-        const fetchIncomes = async () => {
+        const fetchCashbookData = async () => {
             try {
                 setDataLoading(true);
 
@@ -95,7 +95,7 @@ const LoadCashbook = () => {
             }
         };
 
-        fetchIncomes();
+        fetchCashbookData();
     }, [currentPage, filters, refresh]);
 
     const handleFilterChange = (e) => {
@@ -181,13 +181,12 @@ const LoadCashbook = () => {
         }
     };
 
-    const downloadIncomeExcel = () => {
+    const downloadCashbookExcel = () => {
         try {
             const yearId = filters.yearId || "all";
             const monthId = filters.monthId || "all";
 
             const downloadUrl =
-                //  `http://localhost:5000/download-beneficiaries-excel` +
                 `${API_URL}/download-monthly-cashbook-excel` +
                 `?yearId=${encodeURIComponent(yearId)}` + `&monthId=${encodeURIComponent(monthId)}`;
 
@@ -355,7 +354,7 @@ const LoadCashbook = () => {
                 </form>
             </div>
 
-            {/* Income Table */}
+            {/* Cash Book Table */}
             <div className="mt-14 mx-2 my-5">
                 <div className="w-full mb-8 px-3 sm:px-4 lg:px-6">
                     <div
@@ -410,7 +409,7 @@ const LoadCashbook = () => {
                             {/* Excel Download */}
                             <button
                                 type="button"
-                                onClick={downloadIncomeExcel}
+                                onClick={downloadCashbookExcel}
                                 disabled={loading}
                                 className="
                       btn btn-success text-white
@@ -586,14 +585,6 @@ const LoadCashbook = () => {
                                             </td>
 
                                             <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
-
-                                                {/* <Link
-                                                    to={`/dashboard/loadMonthlyIncome/${income._id}`}
-                                                    className="inline-flex items-center justify-center gap-2 btn btn-outline btn-accent btn-sm"
-                                                >
-                                                    <FaEye />
-                                                    বিস্তারিত
-                                                </Link> */}
                                                 <Link to={`/dashboard/cashbook/${cashbook._id}`}>
                                                     <button className="btn btn-outline btn-accent m-1">
                                                         <HiPencilAlt /> সংশোধন
@@ -637,7 +628,7 @@ const LoadCashbook = () => {
                         }
                         className="btn"
                     >
-                        Previous
+                        পূর্ববর্তী
                     </button>
 
                     <span className="font-semibold">
@@ -656,7 +647,7 @@ const LoadCashbook = () => {
                         }
                         className="btn"
                     >
-                        Next
+                        পরবর্তী
                     </button>
                 </div>
             </div>

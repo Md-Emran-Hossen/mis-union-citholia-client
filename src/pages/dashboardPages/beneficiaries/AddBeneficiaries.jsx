@@ -441,7 +441,7 @@ const AddBeneficiaries = () => {
           >
             {loading
               ? "Uploading..."
-              : "Upload Excel"}
+              : "আপলোড এক্সেল ফাইল"}
           </button>
         </form>
 
@@ -549,8 +549,6 @@ const AddBeneficiaries = () => {
                       <td className="border border-gray-300 px-3 py-3 min-w-30 whitespace-normal wrap-break-word">
                         {beneficiary.identificationNumber}
                       </td>
-
-
 
                       <td className="border border-gray-300 px-3 py-3 text-center whitespace-nowrap">
                         {beneficiary.dob}
